@@ -123,5 +123,7 @@ def serve(root):
         except (ValueError, UnicodeError) as exc:
             response = {"jsonrpc": "2.0", "id": None, "error": {"code": -32700, "message": str(exc)}}
         if response is not None:
-            sys.stdout.write(json.dumps(response, ensure_ascii=False, allow_nan=False) + "\n")
+            # ASCII escapes are valid UTF-8 JSON and remain safe when a client
+            # starts Python with an ASCII or legacy Windows stdout encoding.
+            sys.stdout.write(json.dumps(response, ensure_ascii=True, allow_nan=False) + "\n")
             sys.stdout.flush()

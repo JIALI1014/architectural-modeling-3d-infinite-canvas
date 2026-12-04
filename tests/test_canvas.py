@@ -319,6 +319,16 @@ class MCPTests(unittest.TestCase):
             self.assertTrue(all(row["error"]["code"] == -32600 for row in rows[2:5]))
             self.assertEqual(rows[-1], {"jsonrpc": "2.0", "id": 9, "result": {}})
 
+    def test_stdio_unicode_id_roundtrips_with_ascii_environment(self):
+        with tempfile.TemporaryDirectory(prefix="architectural-mcp-test-") as directory:
+            ident = "设计🌤"
+            message = {"jsonrpc": "2.0", "id": ident, "method": "ping"}
+            payload = (json.dumps(message, ensure_ascii=False) + "\n").encode("utf-8")
+            response = subprocess.run([sys.executable, "-m", "architectural_canvas", "mcp", "--data-dir", directory], input=payload, capture_output=True, env={**os.environ, "PYTHONIOENCODING": "ascii"}, timeout=15)
+            self.assertEqual(response.returncode, 0, response.stderr.decode("utf-8", "replace"))
+            self.assertEqual(json.loads(response.stdout), {"jsonrpc": "2.0", "id": ident, "result": {}})
+            response.stdout.decode("ascii")
+
     def test_default_state_is_user_scoped_not_package_relative(self):
         import architectural_canvas
         self.assertFalse(default_data_dir().resolve().is_relative_to(Path(architectural_canvas.__file__).resolve().parent))
