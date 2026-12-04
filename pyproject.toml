@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "architectural-modeling-3d-infinite-canvas"
+version = "0.1.0a1"
+description = "A local infinite image canvas for architectural 3D modeling workflows"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+authors = [{name = "Architectural Canvas contributors"}]
+dependencies = ["Pillow>=11,<14"]
+classifiers = ["Development Status :: 3 - Alpha", "Programming Language :: Python :: 3", "Topic :: Multimedia :: Graphics"]
+
+[project.urls]
+Repository = "https://github.com/JIALI1014/architectural-modeling-3d-infinite-canvas"
+Issues = "https://github.com/JIALI1014/architectural-modeling-3d-infinite-canvas/issues"
+
+[project.scripts]
+architectural-canvas = "architectural_canvas.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+architectural_canvas = ["static/*.html"]

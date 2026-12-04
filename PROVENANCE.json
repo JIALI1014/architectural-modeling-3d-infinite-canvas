@@ -1,0 +1,51 @@
+{
+  "schema_version": "architectural-canvas-provenance/1",
+  "source_project": "ArchJIA",
+  "source_version": "0.8.0-preview",
+  "scope": "Screenshot-design canvas only; not the full workflow or its dependency tree",
+  "source_files": [
+    {
+      "path": "core/design_canvas.py",
+      "sha256": "7d4419ec722faf2101bc21ce58bf39f00c77a5719b65deea11b81e36a3cf9f90",
+      "bytes": 25245,
+      "license": "Apache-2.0",
+      "copyright": "2026 ArchJIA contributors",
+      "modified_for_standalone_project": true
+    },
+    {
+      "path": "core/design_canvas_server.py",
+      "sha256": "e1994a376a77df1510674d9375b37bf25d695e56091df30478bfd36f170f5cec",
+      "bytes": 7324,
+      "license": "Apache-2.0",
+      "copyright": "2026 ArchJIA contributors",
+      "modified_for_standalone_project": true
+    },
+    {
+      "path": "core/design_canvas_worker.py",
+      "sha256": "f27e47681b31868e79b6586c121d0f7257a64935284911a4fa4f0fa9d5789315",
+      "bytes": 4676,
+      "license": "Apache-2.0",
+      "copyright": "2026 ArchJIA contributors",
+      "modified_for_standalone_project": true
+    },
+    {
+      "path": "core/schema.py",
+      "sha256": "0300a40a38f314caa4013d14047819ab8dd0da9b22268fe8e28cee405fe57703",
+      "bytes": 4175,
+      "license": "Apache-2.0",
+      "copyright": "2026 ArchJIA contributors",
+      "modified_for_standalone_project": true
+    },
+    {
+      "path": "assets/design-canvas/index.html",
+      "sha256": "980e54b69be54ab6aca3f48d403b7edb74afc4456efccfcd23c9cfb8e4e60b57",
+      "bytes": 37142,
+      "license": "Apache-2.0",
+      "copyright": "2026 ArchJIA contributors",
+      "modified_for_standalone_project": true
+    }
+  ],
+  "bundled_commercial_software": false,
+  "bundled_model_assets": false,
+  "bundled_provider_credentials": false
+}

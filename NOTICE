@@ -1,0 +1,12 @@
+Architectural Modeling 3D Infinite Canvas
+Copyright 2026 Architectural Modeling 3D Infinite Canvas contributors.
+
+This project includes screenshot-design canvas code adapted from ArchJIA
+0.8.0-preview, Copyright 2026 ArchJIA contributors, under Apache-2.0.
+Changes include standalone Python packaging, external session storage,
+English UI, independent native capture adapters and focused tests.
+See MODIFICATIONS.md and PROVENANCE.json for the extraction boundary.
+
+SketchUp, Rhino, their SDKs, and AI client/product names belong to their
+respective owners. They are not included or endorsed by this project.
+Pillow is a separately installed dependency with its own license.
