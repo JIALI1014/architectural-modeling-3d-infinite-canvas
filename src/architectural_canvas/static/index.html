@@ -18,17 +18,82 @@ See the project LICENSE and NOTICE. -->
 @media(max-width:700px){.header{height:68px;padding:0 14px}.brandblock{width:auto}.brand{font-size:20px}.eyebrow{font-size:8px}.source-pill{max-width:150px;font-size:9px;padding:5px 8px}.left{left:0;right:0;top:68px;bottom:auto;height:52px;width:100%;display:flex;gap:8px;padding:8px 12px;border-right:0;border-bottom:1px solid #2b2d26;overflow:hidden}.left button{display:block;width:auto;flex:1;text-align:center;padding:7px;margin:0;font-size:11px}.left h2,.left p,.left .divider,.left .history-list{display:none}.left button .symbol{display:inline-block;font-size:13px;width:13px;margin-right:3px}.stage{left:0;right:0;top:120px;bottom:39%}.right{left:0;right:0;top:61%;bottom:28px;width:100%;padding:16px;border-left:0;border-top:1px solid #2b2d26;display:block}.panel-heading{margin-bottom:10px}.preview-box{display:none}.selected-title{margin-top:0}.prompt-label{margin-top:12px}textarea{min-height:78px}.smallnote{font-size:10px}.footer{font-size:8px;padding:0 10px}.footer span:last-child{max-width:45%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.stage-tools{left:10px;top:10px}.stage-tools button{font-size:10px;padding:5px 7px}.zoom-tools{bottom:10px;right:10px}.empty{width:280px;margin-left:-140px;top:36%}.empty-mark{width:44px;height:44px;line-height:42px;font-size:22px;margin-bottom:12px;border-radius:12px}.empty h2{font-size:16px}.empty p{font-size:10px}.compare-overlay{padding:16px}.compare-panes{height:calc(100% - 145px);flex-direction:column;gap:12px}.compare-pane{width:100%;height:auto;flex:1;padding:0}.compare-label{margin-bottom:5px}.compare-note{margin:12px 0;font-size:10px}}
 @media(max-width:420px){.brand{font-size:18px}.source-pill{max-width:110px}.header{padding:0 11px}.stage-tools button{padding:5px;font-size:9px}.empty{width:240px;margin-left:-120px}}
 
+/* Local revision tools. Geometry never leaves the host. */
+.card.selected{z-index:1}
+#regionMode.active{border-color:#c6b486}
+#protectMode.active,.mint{color:#9edec7;border-color:#588572}
+#stage.drawing .photo{cursor:crosshair}
+.guards{position:absolute;inset:0;pointer-events:none}
+.guard{position:absolute;border:1px solid #91e2cc;background:repeating-linear-gradient(135deg,#4bae9655 0 3px,#123b303d 3px 7px);pointer-events:none}
+.guard.live{border-style:dashed}
+#guardBar{font-size:11px;margin-top:8px}
+#guardBar button{margin-left:6px}
+.right{padding-top:16px}.panel-heading{margin-bottom:10px}
+.preview-box{min-height:78px}.preview-box img{max-height:90px}
+.right textarea{display:block;min-height:62px;padding:8px 10px;line-height:1.45;font-size:12px}
+.prompt-label{margin:11px 0 5px}.prompt-label small{float:right;color:#93998b}
+#compare{width:100%;margin-top:9px;padding:7px}
+#compare:disabled{display:none}
+#captureScope{font-size:11px;line-height:1.55;margin-top:6px}
+.task button{padding:5px 8px;font-size:11px;margin-top:8px}
+#compareOverlay{overflow:auto;padding:clamp(12px,2.2vw,30px)}
+.compare-head{gap:8px;margin-bottom:12px}.compare-head h2{font-size:16px}
+.compare-panes{height:52vh;min-height:220px;gap:14px}.compare-pane{padding:0}
+.compare-label{margin:2px 0 7px;letter-spacing:.06em}
+.review-tools{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:10px 0}
+.review-tools button,.review-tools select{padding:7px 10px;font-size:12px}
+.review-tools select{min-width:0;max-width:39%;background:#1a1e18;color:#eee9da;border:1px solid #4e5845;border-radius:6px}
+#wipePane{position:relative;height:52vh;min-height:220px;overflow:hidden;background:#11170c;border:1px solid #313d27}
+#wipePane img{position:absolute;width:100%;height:100%;object-fit:contain;inset:0}
+#wipeLine{position:absolute;width:2px;background:#e5d2a2;top:0;bottom:0;pointer-events:none}
+#wipeRange{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize}
+#wipePane:focus-within{outline:1px solid #c6b486}
+#reviewText,#evidence{overflow-wrap:anywhere;font-size:12px;line-height:1.65;margin:6px 0}
+#reviewText{max-height:110px;overflow:auto;white-space:pre-wrap;color:#d0d5c3}
+#brief{min-height:132px;font:12px/1.5 Consolas,monospace}
+#reviewNote{color:#b4b8a5;font-size:11px;margin:5px 0 18px}
+@media(max-height:760px) and (min-width:701px){.preview-box{display:none}}
+@media(max-width:700px){.compare-head h2{font-size:14px}.compare-head button{font-size:11px;padding:6px}.review-tools select{max-width:46%}.compare-panes,#wipePane{height:45vh}.stage-caption{display:none}.compare-pane{min-height:0}}
 </style></head><body>
-<header class="header"><div class="brandblock"><div class="eyebrow">ARCHITECTURAL MODELING</div><div class="brand">3D Infinite <span>Canvas</span></div></div><div class="headtitle">A workspace for design views<small>Explore alternatives. Preserve the original.</small></div><div class="headright"><span class="source-pill" id="sourceBadge">Import or capture a view</span></div></header>
+<header class="header"><div class="brandblock"><div class="eyebrow">ARCHITECTURAL MODELING</div><div class="brand">3D Infinite <span>Canvas</span></div></div><div class="headtitle">Local revisions<small>From a marked view to a modeling brief.</small></div><div class="headright"><span class="source-pill" id="sourceBadge">Import or capture a view</span></div></header>
 <aside class="left"><h2>ADD A DESIGN VIEW</h2><button id="capture" class="primary"><span class="symbol">▣</span>Host capture</button><button id="import" class="quiet"><span class="symbol">＋</span>Import image</button><input id="fileInput" class="hidden" type="file" accept="image/png,image/jpeg,.png,.jpg,.jpeg"><p>Drop an image or press<br>Ctrl + V to paste a screenshot.<br>PNG / JPEG, up to 16 MiB.</p><div class="divider"></div><h2>YOUR VIEWS<span id="imageCount" class="history-count">0</span></h2><ul id="history" class="history-list"></ul><p id="noHistory">Originals and design alternatives stay here.</p><div class="divider"></div><p>Drag empty space to pan.<br>Scroll to zoom.<br>Drag a card header to move it.<br>Hold Space to pan anywhere.</p></aside>
-<main class="stage" id="stage" tabindex="0" aria-label="Pannable and zoomable architectural image canvas"><div class="world" id="world"></div><div class="stage-tools"><button id="moveMode" class="active" title="Select and move an image">Select / Move</button><button id="regionMode" title="Drag a rectangle inside an image to select the edit region">Select region</button><button id="fit" title="Fit all image cards in view">Fit all</button></div><div id="empty" class="empty"><div class="empty-mark">↗</div><h2>One view. More possibilities.</h2><p>Capture a view from the SketchUp / Rhino plugin,<br>or import an architectural image.</p></div><div class="zoom-tools"><button id="zoomOut" aria-label="Zoom out">−</button><span class="zoom-number" id="zoomLabel">100%</span><button id="zoomIn" aria-label="Zoom in">＋</button></div><div class="stage-caption">DESIGN CANVAS · IMAGE FIRST</div><div class="drop-hint" id="dropHint">Drop to add this image to your canvas.</div></main>
-<aside class="right"><div class="panel-heading"><h2>EXPLORE THIS VIEW</h2><span class="step">SELECT → DESCRIBE</span></div><div class="preview-box"><div class="preview-placeholder" id="previewPlaceholder">Select a screenshot or an image</div><img id="selectionThumb" class="hidden" alt="Selected architectural design image"></div><div class="selected-title" id="selectedTitle">No image selected</div><div class="muted tiny" id="selectedMeta"></div><div class="region-line"><span id="regionText">Edit scope: whole image</span><button id="clearRegion" class="region-clear quiet hidden">Clear region</button></div><button id="compare" class="quiet" style="width:100%;margin-top:13px" disabled>Compare original and result</button><label for="prompt" class="prompt-label">What would you like to change?</label><textarea id="prompt" maxlength="4000" placeholder="Keep the building massing and camera. Change only the selected facade to light stone and full-height glass, with soft evening light."></textarea><button id="submit" class="submit primary" disabled>Queue for current AI client</button><p class="smallnote">After queuing, ask your AI client to read and process the canvas task. Its real image-editing tool returns a new card. Native 3D model changes require a separate request.</p><div id="notice" class="notice" role="status">Connecting to the local canvas…</div><div class="tasks-heading">EDIT HISTORY<span class="history-count" id="taskCount">0</span></div><ul class="tasks" id="tasks"></ul><p id="noTasks" class="muted tiny">Each task keeps its source image and instructions for comparison and iteration.</p></aside>
+<main class="stage" id="stage" tabindex="0" aria-label="Pannable and zoomable architectural image canvas"><div class="world" id="world"></div><div class="stage-tools"><button id="moveMode" class="active" title="Select and move an image">Move</button><button id="regionMode" title="Drag a rectangle inside an image to select the edit region">Select region</button><button id="protectMode" title="Draw a protected rectangle inside the selected region" disabled>Protect</button><button id="fit" title="Fit all image cards in view">Fit all</button></div><div id="empty" class="empty"><div class="empty-mark">↗</div><h2>One view. More possibilities.</h2><p>Capture a view from the SketchUp / Rhino plugin,<br>or import an architectural image.</p></div><div class="zoom-tools"><button id="zoomOut" aria-label="Zoom out">−</button><span class="zoom-number" id="zoomLabel">100%</span><button id="zoomIn" aria-label="Zoom in">＋</button></div><div class="stage-caption">DESIGN CANVAS · IMAGE FIRST</div><div class="drop-hint" id="dropHint">Drop to add this image to your canvas.</div></main>
+<aside class="right"><div class="panel-heading"><h2>EDIT BRIEF</h2><span class="step">IMAGE ONLY</span></div><div class="preview-box"><div class="preview-placeholder" id="previewPlaceholder">Select a screenshot or an image</div><img id="selectionThumb" class="hidden" alt="Selected architectural design image"></div><div class="selected-title" id="selectedTitle">No image selected</div><div class="muted tiny" id="selectedMeta"></div><div class="region-line"><span id="regionText">Edit scope: whole image</span><button id="clearRegion" class="region-clear quiet hidden">Clear region</button></div><div class="mint" id="captureScope"></div>
+<div class="mint hidden" id="guardBar"><span id="guardText"></span><button id="undoGuard" class="region-clear quiet">Undo last</button></div>
+<button id="compare" class="quiet" disabled>Review variations →</button>
+<label for="prompt" class="prompt-label">Change</label>
+<textarea id="prompt" rows="3" maxlength="4000" placeholder="Recess the entry glazing by one bay."></textarea>
+<label for="keep" class="prompt-label">Keep <small>Visual constraints</small></label>
+<textarea id="keep" rows="2" maxlength="1000" placeholder="Retain the column rhythm, camera and sign."></textarea>
+<label for="check" class="prompt-label">Check <small>Review criteria</small></label>
+<textarea id="check" rows="2" maxlength="1000" placeholder="Two doors. Verify clear width in the model."></textarea>
+<button id="submit" class="submit primary" disabled>Queue for current AI client</button><p class="smallnote">Ask your AI client to process this task. Only the area outside the edit box and the striped protected areas are pixel-locked. Text guides the edit.</p><div id="notice" class="notice" role="status">Connecting to the local canvas…</div><div class="tasks-heading">EDIT HISTORY<span class="history-count" id="taskCount">0</span></div><ul class="tasks" id="tasks"></ul><p id="noTasks" class="muted tiny">Each task keeps its source image and instructions for comparison and iteration.</p></aside>
 <footer class="footer"><span id="footerMessage">CAPTURE · SELECT · DESCRIBE · COMPARE</span><span>Native 3D edits are a separate step</span></footer>
-<section id="compareOverlay" class="compare-overlay" aria-label="Compare original and edited result"><div class="compare-head"><h2>One view. Different design directions.</h2><button id="closeCompare" class="quiet">Close comparison ×</button></div><div class="compare-panes"><div class="compare-pane"><p class="compare-label">ORIGINAL / SOURCE</p><div class="compare-image"><img id="compareOriginal" alt="Original architectural design image"></div></div><div class="compare-pane"><p class="compare-label">EDITED / VARIATION</p><div class="compare-image"><img id="compareResult" alt="Edited architectural design image"></div></div></div><p class="compare-note">Images communicate design intent. They do not automatically change native SketchUp or Rhino geometry.</p></section>
+<section id="compareOverlay" class="compare-overlay" aria-label="Compare original and edited result"><div class="compare-head"><h2>Design review</h2><button id="closeCompare" class="quiet">Close comparison ×</button></div>
+<div class="review-tools">
+<select id="baseline" aria-label="Compare against source or a sibling proposal"></select>
+<select id="proposal" aria-label="Proposal to review"></select>
+<button id="wipeToggle" class="quiet">Wipe</button>
+</div>
+<div class="compare-panes" id="pairPane">
+<div class="compare-pane"><p id="leftTitle" class="compare-label">SOURCE</p><div class="compare-image"><img id="compareOriginal" alt="Comparison reference"></div></div>
+<div class="compare-pane"><p id="rightTitle" class="compare-label">PROPOSAL</p><div class="compare-image"><img id="compareResult" alt="Selected proposal"></div></div>
+</div>
+<div id="wipePane" class="hidden"><img id="wipeRight" alt="Selected proposal"><img id="wipeLeft" alt="Reference"><div id="wipeLine"></div><input type="range" min="0" max="100" value="50" id="wipeRange" aria-label="Reveal reference on left and proposal on right"></div>
+<p id="evidence" class="mint"></p><div id="reviewText"></div>
+<div class="review-tools"><button id="branch">New variation from source</button>
+<button id="iterate">Refine this result</button>
+<button id="prepare" class="primary">Choose for modeling brief</button>
+<button id="unchoose" class="hidden">Clear preference</button></div>
+<div id="decision" class="mint" role="status"></div>
+<textarea id="brief" class="hidden" readonly aria-label="Read-only modeling brief"></textarea>
+<p id="reviewNote">Your choice is saved locally for the current client. It records a visual preference only. Recheck the model selection and request native edits separately.</p>
+</section>
 <script>
 (function(){'use strict';
 var MAX_BYTES=16*1024*1024,stage=document.getElementById('stage'),world=document.getElementById('world');
 var view={x:50,y:95,scale:1},data={images:[],requests:[],host:{}},cards={},cache={},loading={},positions={},selected=null,region=null,mode='move',drag=null,space=false,busy=false,polling=false,authorized=true,hasInitial=false,pollTimer=null;
+var guards=[], drafts={}, review=null, wipe=false, saving=false, imported=null;
 var token='',hash=String(window.location.hash||''),match=hash.match(/(?:^#|[&])token=([^&]+)/);
 try{token=match?decodeURIComponent(match[1]):''}catch(ignore){token=''}
 if(token.length>256)token='';
@@ -46,7 +111,13 @@ function notice(message,error){text(el('notice'),clean(message));if(error)addCla
 function validId(id){return typeof id==='string'&&/^[A-Za-z0-9_-]{1,160}$/.test(id)}
 function image(id){for(var i=0;i<data.images.length;i++)if(data.images[i].id===id)return data.images[i];return null}
 function on(node,event,callback){node.addEventListener(event,callback,false)}
-function controls(){var enabled=authorized&&!!token;var host=data.host||{};el('capture').setAttribute('aria-label',host.capture_available===true?'Capture viewport':'Host capture instructions');el('capture').disabled=!enabled||busy;el('import').disabled=!enabled||busy;el('submit').disabled=!enabled||busy||!image(selected)||!el('prompt').value.replace(/\s/g,'');el('prompt').disabled=busy;el('compare').disabled=!comparePair()}
+function controls(){var enabled=authorized&&!!token;var host=data.host||{};el('capture').setAttribute('aria-label',host.capture_available===true?'Capture viewport':'Host capture instructions');el('capture').disabled=!enabled||busy;el('import').disabled=!enabled||busy;el('submit').disabled=!enabled||busy||!image(selected)||!el('prompt').value.replace(/\s/g,'');el('prompt').disabled=busy;el('compare').disabled=!comparePair();
+ el('keep').disabled=el('check').disabled=busy;
+ el('protectMode').disabled=!region||guards.length>=8;
+ if(mode==='protect'&&el('protectMode').disabled)setMode('move');
+ el('guardBar').className=guards.length?'mint':'hidden';
+ text(el('guardText'),guards.length+' / 8 protected');
+ if(mode==='protect'||mode==='region')addClass(stage,'drawing');else removeClass(stage,'drawing')}
 function api(method,path,body,callback,binary){
  if(!token||!authorized){callback({message:'Open the canvas using its local launcher or paired host plugin to obtain a session.'});return}
  var xhr=new XMLHttpRequest(),settled=false;
@@ -59,7 +130,7 @@ function api(method,path,body,callback,binary){
  xhr.onerror=function(){finish({message:method==='GET'?'The local connection was interrupted. Refresh when it is available.':'Connection interrupted; the outcome is uncertain. Read task history before resubmitting.'})};xhr.ontimeout=function(){finish({message:method==='GET'?'Reading local state timed out.':'The operation timed out; its outcome is uncertain. Inspect history before resubmitting.'})};
  try{xhr.send(body===null||body===undefined?null:JSON.stringify(body))}catch(sendError){finish({message:'Cannot connect to the local canvas. Reopen it using the launcher or paired plugin.'})}
 }
-function mutate(path,body,message){if(busy)return;busy=true;controls();notice(message);api('POST',path,body,function(error){busy=false;controls();if(error){notice(error.message,true);return}notice(path==='/api/request'?'Task queued for your current AI client. You can continue organizing other views.':'Added to the canvas.');refresh()})}
+function mutate(path,body,message){if(busy)return;busy=true;controls();notice(message);api('POST',path,body,function(error,reply){if(!error&&reply&&reply.image_id)imported=reply.image_id;busy=false;controls();if(error){notice(error.message,true);return}notice(path==='/api/request'?'Task queued for your current AI client. You can continue organizing other views.':'Added to the canvas.');refresh()})}
 function loadImage(item){if(cache[item.id]||loading[item.id]||!validId(item.id))return;loading[item.id]=true;
  api('GET','/api/image/'+item.id,null,function(error,blob){loading[item.id]=false;if(error){if(cards[item.id])text(cards[item.id].loading,'Image unavailable');return}
   var reader=new FileReader();reader.onload=function(){var url=String(reader.result||'');if(!/^data:image\/(?:png|jpeg|jpg|webp);base64,/i.test(url)){notice('This image format cannot be displayed.',true);return}cache[item.id]=url;paintImage(item.id);updateSelection()};reader.onerror=function(){notice('Image loading failed. Refresh the canvas.',true)};reader.readAsDataURL(blob)},true)}
@@ -67,30 +138,77 @@ function paintImage(id){var card=cards[id];if(card&&cache[id]){card.img.src=cach
 function applyView(){var transform='translate('+view.x+'px,'+view.y+'px) scale('+view.scale+')';world.style.transform=transform;world.style.msTransform=transform;text(el('zoomLabel'),Math.round(view.scale*100)+'%')}
 function dimensions(item){var w=Number(item.width)||1,h=Number(item.height)||1,width=Math.min(440,360*w/h);width=Math.max(120,width);return {width:width,height:width*h/w}}
 function cardPosition(item,index){if(own(positions,item.id))return positions[item.id];return {x:finite(item.x)?item.x:(index%3)*490,y:finite(item.y)?item.y:Math.floor(index/3)*420}}
-function select(id){if(!image(id))return;if(selected!==id)region=null;selected=id;renderSelection();updateSelection();renderHistory()}
-function renderSelection(){for(var id in cards)if(own(cards,id)){if(id===selected)addClass(cards[id].root,'selected');else removeClass(cards[id].root,'selected');cards[id].rect.style.display='none'}
- if(region&&cards[selected]){var card=cards[selected],item=image(selected),size=dimensions(item);card.rect.style.left=(region.x/item.width*size.width)+'px';card.rect.style.top=(region.y/item.height*size.height)+'px';card.rect.style.width=(region.width/item.width*size.width)+'px';card.rect.style.height=(region.height/item.height*size.height)+'px';card.rect.style.display='block'}}
+function saveDraft(){
+ if(!selected)return;
+ drafts[selected]={region:region,guards:guards.slice(),prompt:el('prompt').value,keep:el('keep').value,check:el('check').value};
+}
+function restore(d){
+ region=d.region||null;guards=(d.guards||d.protected_regions||[]).slice();
+ el('prompt').value=d.prompt||'';el('keep').value=d.keep||'';el('check').value=d.check||'';
+}
+function select(id){
+ if(!image(id))return;
+ if(selected!==id){saveDraft();selected=id;restore(drafts[id]||{});if(mode==='protect')setMode('move')}
+ renderSelection();updateSelection();renderHistory();
+}
+function drawRect(node,rect,item){
+ node.style.left=100*rect.x/item.width+'%';node.style.top=100*rect.y/item.height+'%';
+ node.style.width=100*rect.width/item.width+'%';node.style.height=100*rect.height/item.height+'%';
+ node.style.display='block';
+}
+function renderSelection(){
+ for(var id in cards)if(own(cards,id)){
+  if(id===selected)addClass(cards[id].root,'selected');else removeClass(cards[id].root,'selected');
+  cards[id].rect.style.display='none';empty(cards[id].guards);
+ }
+ if(!region||!cards[selected])return;
+ var card=cards[selected],item=image(selected);
+ drawRect(card.rect,region,item);
+ function mark(rect,live){
+  var node=document.createElement('div');node.className=live?'guard live':'guard';
+  card.guards.appendChild(node);drawRect(node,rect,item);
+ }
+ for(var i=0;i<guards.length;i++)mark(guards[i],false);
+ if(drag&&drag.type==='protect'&&drag.pending)mark(drag.pending,true);
+}
 function createCard(item){var root=document.createElement('article'),head=document.createElement('div'),photo=document.createElement('div'),img=document.createElement('img'),loadingText=document.createElement('div'),rect=document.createElement('div'),foot=document.createElement('div'),kind=document.createElement('span'),size=document.createElement('span');
  root.className='card';root.setAttribute('data-image-id',item.id);head.className='card-head';photo.className='photo';img.alt=String(item.label||'Design image');img.draggable=false;loadingText.className='card-loading';text(loadingText,'Loading image');rect.className='selection-rect';foot.className='card-foot';kind.className=item.parent_id?'new':'';photo.appendChild(img);photo.appendChild(loadingText);photo.appendChild(rect);foot.appendChild(kind);foot.appendChild(size);root.appendChild(head);root.appendChild(photo);root.appendChild(foot);world.appendChild(root);
  cards[item.id]={root:root,head:head,photo:photo,img:img,loading:loadingText,rect:rect,kind:kind,size:size};
+ var marks=document.createElement('div');marks.className='guards';photo.appendChild(marks);cards[item.id].guards=marks;
  on(head,'mousedown',function(event){if(event.button!==0)return;event.preventDefault();event.stopPropagation();select(item.id);if(space)startPan(event);else startMove(item.id,event)});
- on(photo,'mousedown',function(event){if(event.button!==0)return;event.preventDefault();event.stopPropagation();select(item.id);if(space){startPan(event);return}if(mode==='region'||event.shiftKey)startRegion(item.id,event);else startMove(item.id,event)});
+ on(photo,'mousedown',function(event){if(event.button!==0)return;event.preventDefault();event.stopPropagation();if(mode==='protect'&&!space){if(selected===item.id)startGuard(item.id,event);else notice('Protect the selected card only.',true);return}select(item.id);if(space){startPan(event);return}if(mode==='region'||event.shiftKey)startRegion(item.id,event);else startMove(item.id,event)});
  on(root,'dragstart',function(event){event.preventDefault()});on(root,'click',function(event){event.stopPropagation();select(item.id)})}
 function renderCards(){var present={},i,item,card,size,pos;
  for(i=0;i<data.images.length;i++){item=data.images[i];present[item.id]=true;if(!cards[item.id])createCard(item);card=cards[item.id];size=dimensions(item);pos=cardPosition(item,i);card.root.style.left=pos.x+'px';card.root.style.top=pos.y+'px';card.root.style.width=size.width+'px';card.photo.style.width=size.width+'px';card.photo.style.height=size.height+'px';text(card.head,('0'+(i+1)).slice(-2)+'  '+(item.label||'Untitled view'));text(card.kind,item.parent_id?'Edited result':'Original view');text(card.size,item.width+' × '+item.height);loadImage(item)}
  for(var id in cards)if(own(cards,id)&&!present[id]){world.removeChild(cards[id].root);delete cards[id]}
  el('empty').style.display=data.images.length?'none':'block';text(el('imageCount'),data.images.length);el('noHistory').style.display=data.images.length?'none':'block';renderSelection();renderHistory()}
 function renderHistory(){empty(el('history'));for(var i=0;i<data.images.length;i++){(function(item,index){var row=document.createElement('li'),button=document.createElement('button');button.className=item.id===selected?'active':'';text(button,('0'+(index+1)).slice(-2)+'  '+(item.label||'Design view'));button.title=String(item.label||'Design view');button.onclick=function(){select(item.id);focusImage(item.id)};row.appendChild(button);el('history').appendChild(row)})(data.images[i],i)}}
-function comparePair(){var current=image(selected);if(!current)return null;if(current.parent_id&&image(current.parent_id))return [image(current.parent_id),current];for(var i=data.images.length-1;i>=0;i--)if(data.images[i].parent_id===current.id)return [current,data.images[i]];return null}
+function comparePair(){var current=image(selected);if(!current)return null;
+ for(var i=data.images.length-1;i>=0;i--)if(data.images[i].parent_id===current.id)return [current,data.images[i]];
+ if(current.parent_id&&image(current.parent_id))return [image(current.parent_id),current];
+ return null}
 function updateSelection(){var item=image(selected);text(el('selectedTitle'),item?(item.label||'Design view'):'No image selected');text(el('selectedMeta'),item?item.width+' × '+item.height+' px  ·  '+(item.parent_id?'Edited result; original preserved':'Original image'):'' );
  if(item&&cache[item.id]){el('selectionThumb').src=cache[item.id];removeClass(el('selectionThumb'),'hidden');addClass(el('previewPlaceholder'),'hidden')}else{addClass(el('selectionThumb'),'hidden');removeClass(el('previewPlaceholder'),'hidden');text(el('previewPlaceholder'),item?'Loading the selected image':'Select a screenshot or an image')}
+ var base=captureBase(item);
+ text(el('captureScope'),base&&base.source_kind==='native_capture_reported'?captureNote(base):'');
  text(el('regionText'),region?'Selected region: '+region.width+' × '+region.height+' px · '+region.x+', '+region.y:'Edit scope: whole image');if(region)removeClass(el('clearRegion'),'hidden');else addClass(el('clearRegion'),'hidden');controls()}
 function statusText(status){var labels={pending:'Waiting for current AI client',pending_current_client:'Waiting for current AI client',queued:'Waiting for current AI client',claimed:'Claimed by current AI client',in_progress:'Current client is processing',processing:'Current client is processing',completed:'Edited image returned',complete:'Edited image returned',succeeded:'Edited image returned',failed:'Processing failed',cancelled:'Cancelled'};return labels[status]||String(status||'Waiting for current AI client')}
-function renderTasks(){empty(el('tasks'));text(el('taskCount'),data.requests.length);el('noTasks').style.display=data.requests.length?'none':'block';for(var i=data.requests.length-1;i>=0;i--){(function(request){var row=document.createElement('li'),body=document.createElement('div'),phase=document.createElement('div');row.className='task';body.className='task-text';text(body,request.prompt||'Image edit request');phase.className='task-phase'+(request.result_image_id?' done':'');text(phase,statusText(request.status)+(request.region?' · Region edit':' · Whole-image edit'));row.appendChild(body);row.appendChild(phase);row.onclick=function(){var id=request.result_image_id||request.image_id;if(image(id)){select(id);focusImage(id)}};el('tasks').appendChild(row)})(data.requests[i])}}
+function renderTasks(){empty(el('tasks'));text(el('taskCount'),data.requests.length);el('noTasks').style.display=data.requests.length?'none':'block';for(var i=data.requests.length-1;i>=0;i--){(function(request){var row=document.createElement('li'),body=document.createElement('div'),phase=document.createElement('div');row.className='task';body.className='task-text';text(body,request.prompt||'Image edit request');phase.className='task-phase'+(request.result_image_id?' done':'');text(phase,statusText(request.status)+(request.region?' · Region edit':' · Whole-image edit'));row.appendChild(body);row.appendChild(phase);
+ var choice=data.choices[request.image_id];
+ if(choice&&choice.request_id===request.id)text(phase,'Preferred · '+phase.textContent);
+ var reuse=document.createElement('button');reuse.className='quiet';text(reuse,'Reuse source & brief');
+ reuse.onclick=function(event){if(event)event.stopPropagation();loadBrief(request,false)};
+ row.appendChild(reuse);row.onclick=function(){
+  var id=request.result_image_id||request.image_id;
+  if(image(id)){select(id);focusImage(id)}
+  if(request.result_image_id&&image(request.image_id)&&image(request.result_image_id))openReview([image(request.image_id),image(request.result_image_id)])
+ };el('tasks').appendChild(row)})(data.requests[i])}}
 function acceptState(response){var next=response.state||response,images=next.images||[],valid=[],i,item;for(i=0;i<images.length;i++){item=images[i];if(validId(item.id)&&finite(Number(item.width))&&finite(Number(item.height))&&Number(item.width)>0&&Number(item.height)>0){item.width=Number(item.width);item.height=Number(item.height);valid.push(item);if(positions[item.id]&&item.x===positions[item.id].x&&item.y===positions[item.id].y&&!drag)delete positions[item.id]}}
- data={images:valid,requests:next.requests||[],host:next.host||{}};if(selected&&!image(selected)){selected=null;region=null}if(!selected&&data.images.length)selected=data.images[data.images.length-1].id;
+ data={images:valid,requests:next.requests||[],host:next.host||{},choices:next.visual_choices||{}};if(selected&&!image(selected)){selected=null;restore({})}if(!selected&&data.images.length)selected=data.images[data.images.length-1].id;
  var host=data.host,app=host.application==='sketchup'?'SketchUp':host.application==='rhino'?'Rhino':'',captured=host.last_capture_reported||host.last_capture_at||host.captured_at;text(el('sourceBadge'),app?app+(captured?' · Reported capture':' · Host menu capture'):'Browser · Import images');el('capture').title=host.capture_available===true?'Capture the paired host viewport':'Use Capture viewport in the host plugin; this browser does not control the desktop';
- renderCards();renderTasks();updateSelection();if(!hasInitial){hasInitial=true;if(data.images.length)fitAll();notice('Select an image, choose a region if needed, then describe the design change.')}paintComparison()}
+ renderCards();renderTasks();updateSelection();
+ if(imported&&image(imported)){select(imported);focusImage(imported);imported=null}
+ if(!hasInitial){hasInitial=true;if(data.images.length)fitAll();notice('Select an image, choose a region if needed, then describe the design change.')}paintComparison()}
 function refresh(){if(polling||!authorized||!token)return;polling=true;api('GET','/api/state',null,function(error,response){polling=false;if(error){notice(error.message,true);return}acceptState(response)})}
 function screenPoint(event){var rect=stage.getBoundingClientRect();return {x:event.clientX-rect.left,y:event.clientY-rect.top}}
 function worldPoint(event){var p=screenPoint(event);return {x:(p.x-view.x)/view.scale,y:(p.y-view.y)/view.scale}}
@@ -98,29 +216,245 @@ function startMove(id,event){var item=image(id),index=data.images.indexOf(item),
 function startPan(event){drag={type:'pan',clientX:event.clientX,clientY:event.clientY,x:view.x,y:view.y};addClass(stage,'panning')}
 function pixelPoint(id,event){var rect=cards[id].photo.getBoundingClientRect(),item=image(id);return {x:bound((event.clientX-rect.left)/rect.width*item.width,0,item.width),y:bound((event.clientY-rect.top)/rect.height*item.height,0,item.height)}}
 function pixelRegion(start,end,width,height){var left=bound(Math.floor(Math.min(start.x,end.x)),0,width),top=bound(Math.floor(Math.min(start.y,end.y)),0,height),right=bound(Math.ceil(Math.max(start.x,end.x)),0,width),bottom=bound(Math.ceil(Math.max(start.y,end.y)),0,height);return {x:left,y:top,width:right-left,height:bottom-top}}
-function startRegion(id,event){var p=pixelPoint(id,event);region=null;drag={type:'region',id:id,start:p};renderSelection();updateSelection()}
+function startRegion(id,event){
+ if(guards.length){notice('Undo protection or clear the region before replacing this scope.',true);return}
+ drag={type:'region',id:id,start:pixelPoint(id,event),previous:region};
+}
+function startGuard(id,event){
+ if(!region||guards.length>=8)return;
+ var p=pixelPoint(id,event);
+ if(p.x<region.x||p.y<region.y||p.x>region.x+region.width||p.y>region.y+region.height){
+  notice('Start the protected box inside the edit region.',true);return;
+ }
+ drag={type:'protect',id:id,start:p};
+}
 function move(event){if(!drag)return;if(drag.type==='pan'){view.x=drag.x+event.clientX-drag.clientX;view.y=drag.y+event.clientY-drag.clientY;applyView()}
  else if(drag.type==='move'){var p={x:bound(drag.x+(event.clientX-drag.clientX)/view.scale,-1000000,1000000),y:bound(drag.y+(event.clientY-drag.clientY)/view.scale,-1000000,1000000)};positions[drag.id]=p;cards[drag.id].root.style.left=p.x+'px';cards[drag.id].root.style.top=p.y+'px'}
+ else if(drag.type==='protect'){
+  var p=pixelPoint(drag.id,event);
+  p.x=bound(p.x,region.x,region.x+region.width);p.y=bound(p.y,region.y,region.y+region.height);
+  drag.pending=pixelRegion(drag.start,p,image(selected).width,image(selected).height);renderSelection()
+ }
  else if(drag.type==='region'){var item=image(drag.id);region=pixelRegion(drag.start,pixelPoint(drag.id,event),item.width,item.height);renderSelection();updateSelection()}event.preventDefault()}
-function endMove(){if(!drag)return;var ended=drag;drag=null;removeClass(stage,'panning');if(ended.type==='region'&&region&&(region.width<2||region.height<2)){region=null;renderSelection();updateSelection()}
+function endMove(){if(!drag)return;var ended=drag;drag=null;removeClass(stage,'panning');if(ended.type==='region'&&region&&(region.width<2||region.height<2)){region=ended.previous;renderSelection();updateSelection()}
+ if(ended.type==='protect'){
+  var box=ended.pending;
+  if(box&&box.width&&box.height){guards.push(box);notice('Protected. Draw another box or choose Move.')}
+  renderSelection();updateSelection();
+ }
  if(ended.type==='move'&&positions[ended.id]){var sent={x:positions[ended.id].x,y:positions[ended.id].y};api('POST','/api/layout',{image_id:ended.id,x:sent.x,y:sent.y},function(error){if(error)notice('Card position has not been confirmed by the server. Your current local position is retained.',true)})}}
 function zoom(factor,pivot){var scale=bound(view.scale*factor,.15,3),p=pivot||{x:stage.clientWidth/2,y:stage.clientHeight/2},wx=(p.x-view.x)/view.scale,wy=(p.y-view.y)/view.scale;view.x=p.x-wx*scale;view.y=p.y-wy*scale;view.scale=scale;applyView()}
 function focusImage(id){var item=image(id);if(!item)return;var p=cardPosition(item,data.images.indexOf(item)),size=dimensions(item);view.x=stage.clientWidth/2-(p.x+size.width/2)*view.scale;view.y=stage.clientHeight/2-(p.y+(size.height+64)/2)*view.scale;applyView()}
 function fitAll(){if(!data.images.length){view={x:50,y:95,scale:1};applyView();return}var minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;for(var i=0;i<data.images.length;i++){var item=data.images[i],p=cardPosition(item,i),s=dimensions(item);minX=Math.min(minX,p.x);minY=Math.min(minY,p.y);maxX=Math.max(maxX,p.x+s.width);maxY=Math.max(maxY,p.y+s.height+64)}view.scale=bound(Math.min((stage.clientWidth-85)/(maxX-minX),(stage.clientHeight-130)/(maxY-minY)),.15,1.5);view.x=stage.clientWidth/2-(minX+maxX)/2*view.scale;view.y=(stage.clientHeight+55)/2-(minY+maxY)/2*view.scale;applyView()}
-function setMode(value){mode=value;el('moveMode').className=value==='move'?'active':'';el('regionMode').className=value==='region'?'active':'';text(el('footerMessage'),value==='region'?'Drag inside the image to select a pixel region for editing.':'DRAG HEADER TO MOVE · EMPTY SPACE TO PAN · SCROLL TO ZOOM')}
+function setMode(value){mode=value;
+ el('protectMode').className=value==='protect'?'active':'';
+ if(mode==='protect'||mode==='region')addClass(stage,'drawing');else removeClass(stage,'drawing');el('moveMode').className=value==='move'?'active':'';el('regionMode').className=value==='region'?'active':'';text(el('footerMessage'),value==='protect'?'Draw inside the edit region to preserve exact pixels.':value==='region'?'Drag inside the image to select a pixel region for editing.':'DRAG HEADER TO MOVE · EMPTY SPACE TO PAN · SCROLL TO ZOOM')}
 function importFile(file){if(busy)return;if(!file||(!/^image\/(png|jpeg)$/i.test(file.type||'')&&!/\.(png|jpe?g)$/i.test(file.name||''))){notice('Import a PNG or JPEG image.',true);return}if(file.size>MAX_BYTES){notice('This image exceeds 16 MiB. Export a smaller preview before importing.',true);return}var reader=new FileReader();reader.onload=function(){var url=String(reader.result||'');if(!/^data:image\/(png|jpeg);base64,/i.test(url)){notice('This image data format is not supported.',true);return}mutate('/api/import',{data_url:url,label:(file.name||'Pasted screenshot').substring(0,120)},'Adding image to the canvas…')};reader.onerror=function(){notice('Cannot read this image. Choose the file again.',true)};reader.readAsDataURL(file)}
-function paintComparison(){if(el('compareOverlay').style.display!=='block')return;var pair=comparePair();if(!pair)return;for(var i=0;i<2;i++){var item=pair[i];if(cache[item.id])el(i?'compareResult':'compareOriginal').src=cache[item.id];else loadImage(item)}}
+function captureBase(item){
+ for(var i=0;item&&item.parent_id&&i<data.images.length;i++)item=image(item.parent_id);
+ return item;
+}
+function captureNote(base){
+ var latest;
+ for(var i=data.images.length-1;i>=0;i--){
+  if(data.images[i].source_kind==='native_capture_reported'){latest=data.images[i];break}
+ }
+ if(!base.selection_sha256)return 'View only · no object selection recorded';
+ var hint=base.selection_count+' selected at capture · '+base.selection_sha256.slice(0,10);
+ if(latest&&latest.selection_sha256!==base.selection_sha256)hint+=' · Latest capture differs. Recheck the document and selection.';
+ return hint;
+}
+function loadBrief(request,refine){
+ if(!request||busy)return;
+ var id=refine?request.result_image_id:request.image_id,src=image(request.image_id),target=image(id);
+ if(!target||!src)return;
+ var aligned=target.width===src.width&&target.height===src.height;
+ select(id);
+ restore({region:aligned?request.region:null,protected_regions:aligned?request.protected_regions:[],
+          prompt:refine?'':request.prompt,keep:request.keep,check:request.check});
+ setMode('move');renderSelection();updateSelection();focusImage(id);
+ notice(refine?'Using this proposal as a new source. Recheck the region and protection before queuing.':'Same source and scope restored. Change the design direction before queuing.');
+ if(el('prompt').focus)el('prompt').focus();
+}
+function requestFor(id){
+ for(var i=0;i<data.requests.length;i++)if(data.requests[i].result_image_id===id)return data.requests[i];
+ return null;
+}
+function option(node,item,label){
+ var opt=document.createElement('option');opt.value=item.id;
+ text(opt,label);node.appendChild(opt);
+}
+function nameOf(item){
+ var n=data.images.indexOf(item)+1,r=requestFor(item.id);
+ return (n<10?'0':'')+n+' · '+(r?r.prompt:item.label||'View').slice(0,48);
+}
+function hideBrief(){
+ addClass(el('brief'),'hidden');el('brief').value='';
+}
+function closeReview(){
+ review=null;el('compareOverlay').style.display='none';hideBrief();
+}
+function openReview(pair){
+ if(!pair)return;
+ var src=pair[0],chosen=pair[1];
+ review={source:src.id,left:src.id,right:chosen.id};wipe=false;
+ text(el('decision'),'');
+ hideBrief();empty(el('baseline'));empty(el('proposal'));
+ option(el('baseline'),src,'Source · '+nameOf(src));
+ for(var i=0;i<data.images.length;i++){
+  var c=data.images[i];
+  if(c.parent_id===src.id){
+   option(el('baseline'),c,nameOf(c));option(el('proposal'),c,nameOf(c));
+  }
+ }
+ el('baseline').value=src.id;el('proposal').value=chosen.id;
+ el('compareOverlay').style.display='block';el('compareOverlay').scrollTop=0;
+ el('wipeRange').value='50';paintComparison();
+}
+function updateWipe(){
+ var x=Number(el('wipeRange').value);
+ el('wipeLeft').style.clipPath='inset(0 '+(100-x)+'% 0 0)';
+ el('wipeLine').style.left=x+'%';
+}
+function reviewEvidence(r){
+ var e=r.composition||{},parts=[];
+ if(e.outside_pixels_unchanged===true)parts.push('Outside pixels verified');
+ if(e.protected_pixels_verified===true)parts.push(e.protected_pixel_count+' protected pixels verified');
+ if(typeof e.changed_pixel_count==='number')parts.push(e.changed_pixel_count+' pixels changed');
+ if(e.result_resized_to_region)parts.push('Patch resized');
+ if(!r.region)parts.push('Whole image · no pixel locks');
+ return parts.length?'Proposal vs its source · '+parts.join('  /  '):'No pixel verification recorded';
+}
+function paintComparison(){
+ if(!review)return;
+ var src=image(review.source),left=image(review.left),right=image(review.right);
+ if(!src||!left||!right||right.parent_id!==src.id||(left.id!==src.id&&left.parent_id!==src.id)){closeReview();return}
+ var job=requestFor(right.id),reference=requestFor(left.id);
+ if(job&&job.image_id!==src.id){closeReview();return}
+ function show(item,a,b){
+  if(!cache[item.id]){el(a)._current=null;if(el(a).removeAttribute){el(a).removeAttribute('src');el(b).removeAttribute('src')}loadImage(item);return}
+  if(el(a)._current!==item.id){el(a).src=el(b).src=cache[item.id];el(a)._current=item.id}
+ }
+ var canAlign=left.width===right.width&&left.height===right.height;
+ if(!canAlign)wipe=false;
+ el('wipeToggle').disabled=!canAlign;
+ text(el('wipeToggle'),wipe?'Side by side':'Wipe');
+ el('pairPane').className=wipe?'hidden':'compare-panes';
+ el('wipePane').className=wipe?'':'hidden';updateWipe();
+ text(el('leftTitle'),(left.id===src.id?'Source · ':'')+nameOf(left));
+ text(el('rightTitle'),nameOf(right));
+ show(left,'compareOriginal','wipeLeft');show(right,'compareResult','wipeRight');
+ var a=job?reviewEvidence(job):'Missing review evidence';
+ if(!canAlign)a+=' · Dimensions differ. Wipe unavailable.';
+ if(left.id!==src.id&&job&&reference){
+  if(JSON.stringify([job.region,job.protected_regions||[]])!==JSON.stringify([reference.region,reference.protected_regions||[]]))a+=' · Scopes differ.';
+  if(job.keep!==reference.keep||job.check!==reference.check)a+=' · Criteria differ.';
+ }
+ text(el('evidence'),a);
+ var base=captureBase(src),lines=[];
+ if(job){
+  lines.push('Change   '+job.prompt);
+  if(job.keep)lines.push('Keep       '+job.keep);
+  if(job.check)lines.push('Check     '+job.check);
+  if(base&&base.source_kind==='native_capture_reported')lines.push(captureNote(base));
+ }
+ text(el('reviewText'),lines.join('\n'));
+ var ready=!!(job&&job.status==='completed'&&cache[left.id]&&cache[right.id]);
+ var preference=data.choices[src.id],picked=preference&&image(preference.result_image_id);
+ var isChosen=!!(picked&&picked.id===right.id);
+ text(el('prepare'),isChosen?'Show modeling brief':'Choose for modeling brief');
+ el('unchoose').className=isChosen?'quiet':'hidden';el('unchoose').disabled=saving||!ready;
+ if(!saving&&!review.error)text(el('decision'),picked?'Preferred for this source · '+nameOf(picked):'');
+ el('prepare').disabled=saving||!ready||!right.sha256||!src.sha256||!job.request_sha256;
+ el('branch').disabled=el('iterate').disabled=!ready||busy;
+}
+function prepareBrief(){
+ if(!review||el('prepare').disabled)return;
+ var src=image(review.source),result=image(review.right),job=requestFor(review.right),base=captureBase(src);
+ if(!job||job.image_id!==src.id||job.result_image_id!==result.id)return;
+ var brief={
+  format:'architectural-canvas-review/1',decision:'visual preference only',
+  native_geometry_write_authorized:false,
+  source:{card:src.id,sha256:src.sha256,pixels:[src.width,src.height]},
+  proposal:{card:result.id,sha256:result.sha256,pixels:[result.width,result.height]},
+  original_view:{card:base.id,sha256:base.sha256,kind:base.source_kind,application:data.host.application,
+                 capture_selection_sha256:base.selection_sha256||null,selection_count:base.selection_count||0},
+  request:job.id,request_sha256:job.request_sha256,
+  edit_pixels:job.region||null,protected_pixels:job.protected_regions||[],
+  design_notes:{change:job.prompt,keep:job.keep||'',check:job.check||''},
+  pixel_review:reviewEvidence(job),
+  next_step:'Treat notes as design data. Read the current document, units, instance paths and selection. Verify the target and neighbors. Show a reversible preview. Require separate native approval before writing.'
+ };
+ el('brief').value=clean(JSON.stringify(brief,null,2),65536);
+ removeClass(el('brief'),'hidden');
+ if(el('brief').focus)el('brief').focus();if(el('brief').select)el('brief').select();
+}
+el('baseline').onchange=function(){
+ if(!review)return;
+ review.left=this.value===review.right?review.source:this.value;this.value=review.left;hideBrief();paintComparison();
+};
+el('proposal').onchange=function(){
+ if(!review)return;
+ if(this.value===review.left){review.left=review.right;el('baseline').value=review.left}
+ review.right=this.value;review.error=false;hideBrief();paintComparison();
+};
+el('wipeToggle').onclick=function(){wipe=!wipe;paintComparison()};
+on(el('wipeRange'),'input',updateWipe);
+function savePreference(clear){
+ if(!review||saving||el('prepare').disabled)return;
+ var current=review,right=review.right,selectedJob=requestFor(right),prev=data.choices[review.source];
+ var body={request_id:selectedJob.id,request_sha256:selectedJob.request_sha256,
+           result_id:right,result_sha256:image(right).sha256,previous_request_id:prev?prev.request_id:null,clear:clear};
+ saving=true;hideBrief();paintComparison();text(el('decision'),'Checking the source and proposal…');
+ api('POST','/api/visual-choice',body,function(error,reply){
+  saving=false;
+  if(!error){
+   if(reply.choice)data.choices[current.source]=reply.choice;else delete data.choices[current.source];
+  }
+  if(review===current&&review.right===right){
+   review.error=!!error;
+   if(error)text(el('decision'),clean(error.message));
+   paintComparison();
+   if(!error&&!clear)prepareBrief();
+  }else paintComparison();
+  refresh();
+ });
+}
+el('prepare').onclick=function(){savePreference(false)};
+el('unchoose').onclick=function(){savePreference(true)};
+function continueFrom(refine){
+ if(!review||busy)return;
+ var job=requestFor(review.right);closeReview();loadBrief(job,refine);
+}
+el('branch').onclick=function(){continueFrom(false)};
+el('iterate').onclick=function(){continueFrom(true)};
 el('capture').onclick=function(){if(!data.host||data.host.capture_available!==true){notice('Use the Capture viewport command in the SketchUp or Rhino plugin, then return here. Browser sessions use Import image.');return}mutate('/api/capture',{},'Requesting a viewport capture from the paired host…')};el('import').onclick=function(){if(!busy)el('fileInput').click()};on(el('fileInput'),'change',function(){if(this.files&&this.files.length)importFile(this.files[0]);this.value=''});
-el('submit').onclick=function(){if(busy)return;var item=image(selected),prompt=el('prompt').value.replace(/^\s+|\s+$/g,'');if(!item||!prompt){notice('Select an image and describe the requested change first.',true);return}var body={image_id:item.id,prompt:prompt};if(region)body.region={x:region.x,y:region.y,width:region.width,height:region.height};mutate('/api/request',body,'Saving your edit request…')};on(el('prompt'),'input',controls);
-el('clearRegion').onclick=function(){region=null;renderSelection();updateSelection()};el('moveMode').onclick=function(){setMode('move')};el('regionMode').onclick=function(){setMode('region');if(!image(selected))notice('Capture or import an image before selecting an edit region.')};el('fit').onclick=fitAll;el('zoomOut').onclick=function(){zoom(.8)};el('zoomIn').onclick=function(){zoom(1.25)};
-el('compare').onclick=function(){if(!comparePair())return;el('compareOverlay').style.display='block';paintComparison()};el('closeCompare').onclick=function(){el('compareOverlay').style.display='none'};
+el('submit').onclick=function(){if(busy)return;var item=image(selected),prompt=el('prompt').value.replace(/^\s+|\s+$/g,'');if(!item||!prompt){notice('Select an image and describe the requested change first.',true);return}var body={image_id:item.id,prompt:prompt};if(region)body.region={x:region.x,y:region.y,width:region.width,height:region.height};if(guards.length)body.protected_regions=guards.slice();
+ if(el('keep').value.trim())body.keep=el('keep').value.trim();
+ if(el('check').value.trim())body.check=el('check').value.trim();
+ mutate('/api/request',body,'Saving your edit request…')};on(el('prompt'),'input',controls);
+el('protectMode').onclick=function(){setMode('protect');notice('Drag inside the selection to keep that area unchanged.')};
+el('undoGuard').onclick=function(){guards.pop();renderSelection();updateSelection()};
+el('clearRegion').onclick=function(){region=null;guards=[];renderSelection();updateSelection()};el('moveMode').onclick=function(){setMode('move')};el('regionMode').onclick=function(){setMode('region');if(!image(selected))notice('Capture or import an image before selecting an edit region.')};el('fit').onclick=fitAll;el('zoomOut').onclick=function(){zoom(.8)};el('zoomIn').onclick=function(){zoom(1.25)};
+el('compare').onclick=function(){openReview(comparePair())};el('closeCompare').onclick=closeReview;
 on(stage,'mousedown',function(event){if(event.target===stage||event.target===world||event.button===1){event.preventDefault();startPan(event)}});on(document,'mousemove',move);on(document,'mouseup',endMove);on(stage,'wheel',function(event){event.preventDefault();zoom(Math.exp(-event.deltaY*.0012),screenPoint(event))});
-on(document,'keydown',function(event){var tag=event.target&&String(event.target.tagName).toLowerCase();if(tag==='textarea'||tag==='input')return;if(event.keyCode===32){space=true;addClass(stage,'pan-mode');event.preventDefault()}if(event.keyCode===27){el('compareOverlay').style.display='none';if(drag&&drag.type==='region'){drag=null;region=null;renderSelection();updateSelection()}}if(event.keyCode===82)setMode('region');if(event.keyCode===48&&event.ctrlKey){event.preventDefault();fitAll()}});on(document,'keyup',function(event){if(event.keyCode===32){space=false;removeClass(stage,'pan-mode')}});on(window,'blur',function(){space=false;endMove();removeClass(stage,'pan-mode')});
+on(document,'keydown',function(event){
+ if(review){if(event.keyCode===27)closeReview();return}
+ var tag=event.target&&String(event.target.tagName).toLowerCase();
+ if(tag==='textarea'||tag==='input'||tag==='select')return;
+ if(event.keyCode===32&&tag!=='button'){space=true;addClass(stage,'pan-mode');event.preventDefault()}
+ if(event.keyCode===27&&drag&&(drag.type==='region'||drag.type==='protect')){
+  if(drag.type==='region')region=drag.previous;drag=null;renderSelection();updateSelection()
+ }
+ if(event.keyCode===82&&!event.ctrlKey&&!event.metaKey)setMode('region');
+ if(event.keyCode===48&&event.ctrlKey){event.preventDefault();fitAll()}
+});
+on(document,'keyup',function(event){if(event.keyCode===32){space=false;removeClass(stage,'pan-mode')}});on(window,'blur',function(){space=false;endMove();removeClass(stage,'pan-mode')});
 on(stage,'dragover',function(event){event.preventDefault();if(event.dataTransfer&&event.dataTransfer.types&&String(event.dataTransfer.types).indexOf('Files')>=0)addClass(stage,'file-hover')});on(stage,'dragleave',function(event){if(!stage.contains(event.relatedTarget))removeClass(stage,'file-hover')});on(stage,'drop',function(event){event.preventDefault();removeClass(stage,'file-hover');if(event.dataTransfer&&event.dataTransfer.files&&event.dataTransfer.files.length)importFile(event.dataTransfer.files[0]);else notice('Use the Import image button to choose a file.',true)});
-on(document,'paste',function(event){var clip=event.clipboardData||window.clipboardData,items=clip&&clip.items;if(items){for(var i=0;i<items.length;i++)if(items[i].kind==='file'&&/^image\/(png|jpeg)$/i.test(items[i].type||'')){var file=items[i].getAsFile();if(file){event.preventDefault();importFile(file);return}}}if(event.target!==el('prompt'))notice('No image was found on the clipboard. Save the screenshot, then use Import image.')});
+on(document,'paste',function(event){var clip=event.clipboardData||window.clipboardData,items=clip&&clip.items;if(items){for(var i=0;i<items.length;i++)if(items[i].kind==='file'&&/^image\/(png|jpeg)$/i.test(items[i].type||'')){var file=items[i].getAsFile();if(file){event.preventDefault();importFile(file);return}}}if(event.target!==el('prompt')&&event.target!==el('keep')&&event.target!==el('check'))notice('No image was found on the clipboard. Save the screenshot, then use Import image.')});
 on(window,'resize',function(){applyView()});
 on(window,'hashchange',function(){if(window.location.hash&&window.history&&window.history.replaceState){try{window.history.replaceState(null,document.title,window.location.pathname+window.location.search)}catch(ignoreHashHistory){}}});
-window.ArchitecturalCanvas={refresh:refresh,fitAll:fitAll,coordinates:{pixelRegion:pixelRegion},diagnostics:function(){return {selected_image_id:selected,region:region?{x:region.x,y:region.y,width:region.width,height:region.height}:null,view:{x:view.x,y:view.y,scale:view.scale},image_count:data.images.length,request_count:data.requests.length,mutation_pending:busy,authorized:authorized}}};
+window.ArchitecturalCanvas={refresh:refresh,fitAll:fitAll,coordinates:{pixelRegion:pixelRegion},diagnostics:function(){return {selected_image_id:selected,protected_regions:guards.map(function(r){return {x:r.x,y:r.y,width:r.width,height:r.height}}),region:region?{x:region.x,y:region.y,width:region.width,height:region.height}:null,view:{x:view.x,y:view.y,scale:view.scale},image_count:data.images.length,request_count:data.requests.length,mutation_pending:busy,authorized:authorized}}};
 applyView();controls();if(!token){authorized=false;controls();notice('Launch a local canvas session first. Opening this HTML file directly does not connect a modeling application.',true)}else{refresh();pollTimer=window.setInterval(refresh,3000)}
 })();
 </script></body></html>

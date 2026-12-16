@@ -91,8 +91,19 @@ def health(config):
 
 
 def document_info(doc):
-    return {"title": str(doc.Name or "")[:200], "process_id": os.getpid(),
+    info = {"title": str(doc.Name or "")[:200], "process_id": os.getpid(),
             "document_id": str(os.getpid()) + ":" + str(int(doc.RuntimeSerialNumber))}
+    # Only whole model objects. Never infer a face from a screenshot.
+    objects = getattr(doc, "Objects", None)
+    if objects is not None:
+        ids = []
+        for obj in objects.GetSelectedObjects(False, False):
+            if len(ids) == 128:
+                raise AdapterError("Select up to 128 objects or clear the selection for a view-only capture.")
+            ids.append(str(obj.Id).lower())
+        if ids:
+            info["selection"] = sorted(ids)
+    return info
 
 
 def _rhino():
@@ -143,7 +154,7 @@ def capture_payload(config, rhino=None, encoder=None):
             raise AdapterError("The viewport PNG is invalid or larger than 16 MiB.")
         current = sdk.RhinoDoc.ActiveDoc
         if current is None or document_info(current) != before:
-            raise AdapterError("The active document changed during capture. No image was sent.")
+            raise AdapterError("The active document changed or the selection shifted during capture. No image was sent.")
         return {"application": "rhino", "session_id": config["session_id"], "document": before,
                 "document_after": document_info(current), "data_url": "data:image/png;base64," + base64.b64encode(raw).decode("ascii"),
                 "label": ("Rhino viewport · " + before["title"])[:120]}

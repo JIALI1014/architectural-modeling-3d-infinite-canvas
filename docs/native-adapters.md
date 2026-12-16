@@ -59,6 +59,28 @@ The endpoint records this as `native_capture_reported`: the sender supplied a be
 
 Only after accepting a visual proposal should you separately request a native model edit using a tool that actually supports that edit. This standalone project does not implement that second step. Images and numerical quality checks do not certify structural or regulatory compliance.
 
+## Optional object references in 0.2
+
+Select the intended objects in the model before capture to attach a read-only
+observation. Clear the selection for a view-only capture. Each selected view
+records up to 128 references. The public card shows a count and fingerprint.
+The local private MCP status includes the capture document and optional
+selection. Keep the session directory private. A reported selection or document
+change across a capture aborts that capture. A later change can go unnoticed
+until the next capture or independent inspection.
+
+- SketchUp combines the [active instance path](https://ruby.sketchup.com/Sketchup/Model.html#active_path-instance_method)
+  with each [persistent ID](https://ruby.sketchup.com/Sketchup/Entity.html#persistent_id-instance_method).
+  A path may contain up to 32 IDs. Editing a shared definition can affect other
+  instances even when the full paths differ.
+- Rhino reports whole objects from [GetSelectedObjects](https://developer.rhino3d.com/api/rhinocommon/rhino.docobjects.tables.objecttable/getselectedobjects).
+  A surface point or pixel does not select a specific face.
+- Matching references do not prove that geometry, camera or materials are unchanged.
+  Reinspect those independently in a native workflow before proposing a model edit.
+
+Update both service and adapter together. Older capture clients can supply
+view-only observations. New selection metadata requires the updated service.
+
 ## Failure and recovery
 
 - A connector for the other application, a remote hostname, URL query, redirect, malformed ID/token or unexpected response is rejected. Native requests use the exact loopback origin and bypass environment proxies.

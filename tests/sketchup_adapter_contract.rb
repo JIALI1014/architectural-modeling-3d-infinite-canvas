@@ -93,7 +93,7 @@ begin
 
   view_class = Class.new do
     attr_reader :vpwidth, :vpheight, :written_path
-    attr_accessor :switch_during_capture
+    attr_accessor :switch_during_capture, :selection_during_capture
     def initialize; @vpwidth, @vpheight = 120, 80; end
     def write_image(filename:, width:, height:, **options)
       @written_path = filename
@@ -104,11 +104,14 @@ begin
       pixels = ("\0" + "\0\0\0\xff".b * width) * height
       File.binwrite(filename, "\x89PNG\r\n\x1a\n".b + chunk.call('IHDR', header) + chunk.call('IDAT', Zlib.deflate(pixels)) + chunk.call('IEND', ''.b))
       Sketchup.active_model = Struct.new(:title).new('Other document') if @switch_during_capture
+      Sketchup.active_model.selection = @selection_during_capture if @selection_during_capture
       true
     end
   end
   view = view_class.new
-  model = Struct.new(:title, :active_view).new('Independent technical document', view)
+  entity = Struct.new(:persistent_id)
+  model = Struct.new(:title, :active_view, :active_path, :selection).new(
+    'Independent technical document', view, [entity.new(11), entity.new(22)], [entity.new(44), entity.new(33)])
   Sketchup.active_model = model
   result = adapter.capture_current
   check(result['ok'], 'capture did not return real service receipt')
@@ -116,14 +119,25 @@ begin
   check(post.length == 1, 'unexpected capture upload count')
   payload = JSON.parse(post.last.body)
   check(payload['document'] == payload['document_after'], 'capture document observation differs')
+  check(payload['document']['selection'] == ['11/22/33', '11/22/44'], 'nested selection paths are missing or unordered')
   check(payload['application'] == 'sketchup' && payload['session_id'] == settings['session_id'], 'wrong app/session')
   check(!payload['document'].key?('path'), 'native model disk path was sent')
   check(Base64.strict_decode64(payload['data_url'].split(',', 2).last).start_with?("\x89PNG\r\n\x1a\n".b), 'not a native PNG payload')
   check(!File.exist?(view.written_path), 'owned temporary screenshot was retained')
   checks << 'native_capture_payload_and_cleanup'
 
-  view.switch_during_capture = true
   previous = post.length
+  view.selection_during_capture = [entity.new(55)]
+  begin
+    adapter.capture_current
+    raise 'selection switch was accepted'
+  rescue adapter::AdapterError => error
+    check(error.message.include?('selection'), 'wrong selection failure')
+  end
+  check(http.requests.count { |message| message.method == 'POST' } == previous, 'switched selection was uploaded')
+  check(!File.exist?(view.written_path), 'selection change left the owned temp file')
+  view.selection_during_capture = nil
+  view.switch_during_capture = true
   begin
     adapter.capture_current
     raise 'document switch was accepted'

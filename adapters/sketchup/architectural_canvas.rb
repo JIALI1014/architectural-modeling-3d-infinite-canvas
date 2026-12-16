@@ -109,8 +109,24 @@ module ArchitecturalModelingCanvas
     end
 
     def document_info(model)
-      {'title' => model.title.to_s[0, 200], 'process_id' => Process.pid,
-       'document_id' => Process.pid.to_s + ':' + model.object_id.to_s}
+      info = {'title' => model.title.to_s[0, 200], 'process_id' => Process.pid,
+              'document_id' => Process.pid.to_s + ':' + model.object_id.to_s}
+      return info unless model.respond_to?(:selection) && model.respond_to?(:active_path)
+      selection = model.selection
+      return info if selection.empty?
+      raise AdapterError, 'Select up to 128 objects or clear the selection for a view-only capture.' if selection.length > 128
+      # Include every containing instance. Two instances can share the same leaf.
+      prefix = model.active_path || []
+      info['selection'] = selection.map do |entity|
+        (prefix + [entity]).map do |part|
+          pid = part.respond_to?(:persistent_id) && part.persistent_id
+          unless pid.is_a?(Integer) && pid.positive?
+            raise AdapterError, 'Selection lacks a persistent ID. Clear it for a view-only capture.'
+          end
+          pid.to_s
+        end.join('/')
+      end.sort
+      info
     end
 
     def capture_current
@@ -133,7 +149,7 @@ module ArchitecturalModelingCanvas
           raise AdapterError, 'Viewport image dimensions did not match the actual capture.'
         end
         active = Sketchup.active_model
-        raise AdapterError, 'The active document changed during capture. No image was sent.' unless active.equal?(model) && document_info(active) == before
+        raise AdapterError, 'The active document changed or the selection shifted during capture. No image was sent.' unless active.equal?(model) && document_info(active) == before
         payload = {'application' => 'sketchup', 'session_id' => config['session_id'],
           'document' => before, 'document_after' => document_info(active),
           'data_url' => 'data:image/png;base64,' + Base64.strict_encode64(raw),

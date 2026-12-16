@@ -52,7 +52,9 @@ def main():
             with urlrequest.urlopen(request, timeout=20) as response:
                 source_id = json.load(response)["image_id"]
             region = {"x": 300, "y": 0, "width": 400, "height": 500}
-            pending = canvas.request_edit(root, session, source_id, "Technical UI test: compare the supplied gold diagram region. No image model was called.", region)["request"]
+            pending = canvas.request_edit(root, session, source_id, "Technical UI test: compare the supplied gold diagram region. No image model was called.", region,
+                protected_regions=[dict(x=460, y=70, width=80, height=300)],
+                keep="Retain the central bay", check="Review the mullion spacing")["request"]
             claimed = canvas.claim(root, session, pending["id"], pending["request_sha256"])["request"]
             generated = image.crop((300, 0, 700, 500))
             drawing = ImageDraw.Draw(generated)
@@ -72,7 +74,10 @@ def main():
             if report.get("skipped"):
                 print(json.dumps(report))
                 return 0
-            report.update(actual_http_server=True, actual_raster_worker=True, source_unchanged=True, outside_pixels_unchanged=True, model_api_called=False, host_application_called=False, paired_secret_recorded=False)
+            saved = canvas.state(root, session)["visual_choices"][source_id]
+            assert saved["result_image_id"] == done["result_image_id"]
+            assert saved["native_geometry_write_authorized"] is False
+            report.update(choice_verified=True, protected_pixels=24000, actual_http_server=True, actual_raster_worker=True, source_unchanged=True, outside_pixels_unchanged=True, model_api_called=False, host_application_called=False, paired_secret_recorded=False)
             (output / "live-report.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
             print(json.dumps(report, indent=2))
             return 0

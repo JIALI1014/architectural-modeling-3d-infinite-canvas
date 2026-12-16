@@ -161,6 +161,44 @@ const drop=ids.stage.emit('drop',{dataTransfer:{files:[{type:'image/jpeg',name:'
 assert.equal(drop.prevented,true);assert.equal(last('POST','/api/import').body.label,'Facade.jpg');
 """)
 
+    def test_protection_clamps_and_survives_polling_and_card_changes(self):
+        self.run_js(r"""
+const f=fixture([{id:'source_a',width:1000,height:500},{id:'other',width:900,height:500}]);
+ready(f);ids.history.children[0].children[0].click();
+const photo=beginRegion();ids.protectMode.click();
+photo.emit('mousedown',{clientX:390,clientY:250});
+document.emit('mousemove',{clientX:560,clientY:290});document.emit('mouseup');
+const guard={x:400,y:175,width:350,height:75};
+assert.deepEqual(copy(api.diagnostics().protected_regions),[guard]);
+ids.keep.value='Existing columns';ids.check.value='Two bays';ids.prompt.value='Shade';ids.prompt.emit('input');
+state(f);ids.history.children[1].children[0].click();
+assert.equal(api.diagnostics().protected_regions.length,0);assert.equal(ids.keep.value,'');
+ids.history.children[0].children[0].click();ids.submit.click();
+const body=last('POST','/api/request').body;assert.equal(body.keep,'Existing columns');
+assert.equal(body.check,'Two bays');assert.deepEqual(copy(body.protected_regions),[guard]);
+ids.undoGuard.click();assert.equal(api.diagnostics().protected_regions.length,0);
+""")
+
+    def test_compare_siblings_branch_and_refine_keep_correct_parent_and_scope(self):
+        self.run_js(r"""
+const src={id:'source_a',width:1000,height:500};
+const f=fixture([src,{...src,id:'a',parent_id:src.id},{...src,id:'b',parent_id:src.id},
+ {...src,id:'unrelated'}],['a','b'].map(id=>({id:'job_'+id,image_id:src.id,result_image_id:id,
+ prompt:id,region:{x:20,y:1,width:600,height:300},keep:'trees',check:'2 bays',
+ protected_regions:[{x:45,y:40,width:50,height:50}],status:'completed'})));
+ready(f);for(const item of f.images)reply(last('GET','/api/image/'+item.id),{});
+ids.history.children[0].children[0].click();ids.compare.click();
+assert.equal(ids.proposal.children.length,2);assert.equal(ids.proposal.value,'b');
+ids.baseline.value='a';ids.baseline.onchange();
+ids.wipeToggle.click();assert.equal(ids.pairPane.className,'hidden');
+ids.branch.click();assert.equal(api.diagnostics().selected_image_id,src.id);
+assert.equal(ids.prompt.value,'b');assert.equal(ids.keep.value,'trees');assert.equal(api.diagnostics().protected_regions.length,1);
+ids.compare.click();ids.iterate.click();
+assert.equal(api.diagnostics().selected_image_id,'b');assert.equal(ids.prompt.value,'');
+assert.equal(ids.check.value,'2 bays');assert.equal(api.diagnostics().region.width,600);
+assert.equal(requests.filter(r=>r.method==='POST').length,0);
+""")
+
     def test_network_error_does_not_invent_completed_job_or_replay_a_post(self):
         self.run_js(r"""
 ready();ids.prompt.value='stone';ids.prompt.emit('input');ids.submit.click();

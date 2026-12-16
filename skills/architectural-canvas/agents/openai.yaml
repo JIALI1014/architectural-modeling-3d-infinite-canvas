@@ -1,0 +1,4 @@
+interface:
+  display_name: "Architectural Canvas"
+  short_description: "Refine one part of a design and verify what stayed intact"
+  default_prompt: "Use $architectural-canvas to revise only the selected area of my building image, protect marked details, and compare the result with the original."

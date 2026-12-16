@@ -183,6 +183,40 @@ class HTTPTests(StoreFixture, unittest.TestCase):
         request = urlrequest.Request(self.base + path, data=raw_body if raw_body is not None else json.dumps(body).encode() if body is not None else None, headers=headers)
         return urlrequest.urlopen(request, timeout=5)
 
+    def test_choose_from_same_source_verify_on_disk_and_clear(self):
+        def proposal(region):
+            request, claimed = self.request(region)
+            path = make_image(self.root / "fixture.png", (4, 4), (11, 55, 99, 255))
+            result = self.complete(request, claimed, path)
+            card = result["state"]["images"][-1]
+            return dict(request_id=request["id"], request_sha256=request["request_sha256"],
+                        result_id=card["id"], result_sha256=card["sha256"], previous_request_id=None)
+
+        def choose(body):
+            with self.http("/api/visual-choice", body) as response:
+                return json.load(response)["choice"]
+
+        a = proposal(None)
+        b = proposal(dict(x=1, y=2, width=4, height=4))
+        for invalid in [dict(a, result_sha256="0"*64), dict(a, result_id=b["result_id"]),
+                        dict(a, clear=1), dict(a, native_geometry_write_authorized=True)]:
+            with self.assertRaises(HTTPError):
+                choose(invalid)
+        self.assertFalse(choose(a)["native_geometry_write_authorized"])
+        with self.assertRaises(HTTPError):
+            choose(b)  # another tab is looking at an older preference
+        b["previous_request_id"] = a["request_id"]
+        self.assertEqual(choose(b)["result_image_id"], b["result_id"])
+        status = mcp.call(self.root, "canvas_status", {"session_id": self.sid})
+        self.assertEqual(status["visual_choices"][self.image_id]["request_id"], b["request_id"])
+        self.assertFalse(status["native_model_modified"])
+        self.assertIsNone(choose(dict(b, previous_request_id=b["request_id"], clear=True)))
+        self.assertEqual(c.state(self.root, self.sid)["visual_choices"], {})
+        path, _ = c.image_file(self.root, self.sid, a["result_id"])
+        path.write_bytes(b"changed")
+        with self.assertRaises(HTTPError):
+            choose(a)
+
     def test_real_http_auth_origin_host_and_path_guards(self):
         for kwargs in ({"auth": False}, {"origin": "null"}, {"origin": "https://other.example"}, {"host": "other.example"}):
             with self.subTest(kwargs=kwargs), self.assertRaises(HTTPError) as failure:

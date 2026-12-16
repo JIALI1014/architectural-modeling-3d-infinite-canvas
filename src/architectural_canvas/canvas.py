@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 # Extracted and adapted from ArchJIA 0.8.0 by Architectural Canvas contributors.
-# Changes: standalone runtime/data directories, plugin-reported captures and package resources.
+# Changes: standalone sessions, plugin-reported captures and protected image regions.
 """Local screenshot-design sessions and source-bound image-edit requests.
 
 No provider credentials, language-model caller, or native geometry edits live here.
@@ -11,9 +11,14 @@ from datetime import datetime,timezone
 import base64,hashlib,json,math,os,re,secrets,shutil,subprocess,sys,threading,time,uuid
 from urllib import request as urlrequest
 from urllib.error import HTTPError,URLError
+from .raster_worker import protected_boxes,region_box
 
 SCHEMA='architectural-design-canvas/1'
 MAX_IMAGE_BYTES=16*1024*1024
+MAX_CONDITION_LENGTH=1000
+_OMITTED=object()
+_REQUEST_FIELDS=('id','image_id','prompt','region','expected_result_dimensions','created_at',
+                 'source_image_sha256','protected_regions','keep','check')
 ID=re.compile(r'^[0-9a-f]{32}$')
 SHA=re.compile(r'^[0-9a-f]{64}$')
 _OWNED_CHILDREN={}
@@ -94,7 +99,10 @@ def state(root,session_id,private=False):
     location,data=load(root,session_id);images=[];requests=[]
     for item in data['images']:
         row={k:v for k,v in item.items() if k not in ('file','source_document')};row['url']='/api/image/'+key(item['id'])
-        if private:row['image_path']=str(_image_path(location,item))
+        if private:
+            row['image_path'] = str(_image_path(location,item))
+            if item.get('source_document'):
+                row['capture_document'] = item['source_document']
         images.append(row)
     for item in data['requests']:
         row=_public_request(item)
@@ -105,6 +113,7 @@ def state(root,session_id,private=False):
             row['request_path']=str(safe(location,item['request_file']))
         requests.append(row)
     return {'ok':True,'session_id':session_id,'images':images,'requests':requests,'host':data['host'],
+        'visual_choices':data.get('visual_choices',{}),
         'closed':data['closed'],'model_api_called_by_canvas':False,'native_model_modified':False,
         'ai_route':'Current external MCP client explicitly reads, claims, edits with its image tool, then completes the request.'}
 def _image(data,image_id):
@@ -125,11 +134,16 @@ def _append_image(data,relative,info,label,parent_id=None,kind='import',source_d
         'sha256':info['sha256'],'label':label[:120],'x':float(80+len(data['images'])*100),'y':float(80+len(data['images'])*60),
         'parent_id':parent_id,'source_kind':kind,'created_at':now()}
     if source_document:row['source_document']=source_document
+    if data['images']:
+        # New cards should not hide the source under the proposed facade.
+        rightmost=max(i['x'] for i in data['images'])+490
+        row['x']=min(rightmost,1000000)
+        row['y']=_image(data,parent_id)['y'] if parent_id else 80
     data['images'].append(row);return row
 def _active(data):
     if data['closed']:raise ValueError('This canvas is closed; open another session without replacing its images')
 
-def import_data(root,session_id,data_url,label='Imported image'):
+def import_data(root,session_id,data_url,label='Imported image',*,_observation=None):
     if not isinstance(data_url,str) or len(data_url)>MAX_IMAGE_BYTES*4//3+100:raise ValueError('Image upload is too large')
     match=re.fullmatch(r'data:image/(png|jpeg);base64,([A-Za-z0-9+/=\r\n]+)',data_url)
     if not match:raise ValueError('Import one PNG/JPEG data URL')
@@ -145,7 +159,21 @@ def import_data(root,session_id,data_url,label='Imported image'):
         with path.open('xb') as stream:stream.write(raw)
         info=worker(root,{'action':'inspect','source':str(path)})
         if info['mime']!='image/'+match[1]:raise ValueError('Declared upload MIME differs from raster bytes')
-        image=_append_image(data,relative,info,label or 'Imported image');atomic(location/'session.json',data)
+        image=_append_image(data,relative,info,label or 'Imported image')
+        # Make the evidence and image visible together to readers of this session.
+        if _observation:
+            application, document = _observation
+            image.update(source_kind='native_capture_reported', source_document=dict(document))
+            if 'selection' in document:
+                image.update(selection_count=len(document['selection']),
+                             selection_sha256=hashlib.sha256(encoded([application, document])).hexdigest())
+            data['host']={'application':application,'connected':False,'capture_available':False,'capture_method':'host_menu',
+                'observed_at':now(),'last_capture_reported':True,
+                'document':{k:v for k,v in document.items() if k!='selection'},
+                'connection_scope':'Plugin-reported capture only. No live selection or geometry attestation.'}
+            atomic(safe(location,'evidence/'+image['id']+'.json'),{'application':application,'document_before':document,
+                'document_after':document,'native_geometry_write_requested':False,'evidence_kind':'plugin_report_not_independent_attestation'})
+        atomic(location/'session.json',data)
     return {'ok':True,'image_id':image['id'],'state':state(root,session_id)}
 
 def capture(root,session_id,native_factory=None):
@@ -156,20 +184,23 @@ def native_capture(root,session_id,application,reported_session,document,documen
     if application not in ('sketchup','rhino') or application!=initial['application'] or reported_session!=session_id:
         raise ValueError('Native capture application/session differs from this paired canvas')
     def valid(value):
-        return isinstance(value,dict) and set(value)=={'title','process_id','document_id'} and isinstance(value['title'],str) and len(value['title'])<=512 and type(value['process_id']) is int and value['process_id']>0 and isinstance(value['document_id'],str) and 1<=len(value['document_id'])<=256
+        if not isinstance(value,dict) or set(value)-{'selection'}!={'title','process_id','document_id'}:
+            return False
+        if 'selection' in value:
+            ids = value['selection']
+            if not isinstance(ids,list) or not 1 <= len(ids) <= 128:
+                return False
+            pattern = (r'[1-9][0-9]{0,19}(?:/[1-9][0-9]{0,19}){0,31}' if application=='sketchup'
+                       else r'[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}')
+            if any(not isinstance(i,str) or not re.fullmatch(pattern,i) or i==str(uuid.UUID(int=0)) for i in ids):
+                return False
+            if ids != sorted(set(ids)):
+                return False
+        return isinstance(value['title'],str) and len(value['title'])<=512 and type(value['process_id']) is int and value['process_id']>0 and isinstance(value['document_id'],str) and 1<=len(value['document_id'])<=256
     if not valid(document) or not valid(document_after) or document!=document_after:
         raise ValueError('Matching before/after native document observations are required')
-    imported=import_data(root,session_id,data_url,label)
-    with lease(location):
-        _,data=load(root,session_id);_active(data)
-        image=_image(data,imported['image_id'])
-        image.update(source_kind='native_capture_reported',source_document=dict(document))
-        data['host']={'application':application,'connected':False,'capture_available':False,'capture_method':'host_menu',
-            'observed_at':now(),'last_capture_reported':True,'document':dict(document),
-            'connection_scope':'Paired plugin reported matching before/after document observations. This is not independent host attestation or continuous synchronization.'}
-        atomic(safe(location,'evidence/'+image['id']+'.json'),{'application':application,'document_before':document,'document_after':document_after,'native_geometry_write_requested':False,'evidence_kind':'plugin_report_not_independent_attestation'})
-        atomic(location/'session.json',data)
-    return {'ok':True,'image_id':imported['image_id'],'state':state(root,session_id),'native_model_modified':False}
+    result = import_data(root,session_id,data_url,label,_observation=(application, document))
+    return dict(result, native_model_modified=False)
 
 def move(root,session_id,image_id,x,y):
     if any(type(v) not in (int,float) or not math.isfinite(v) or abs(v)>1000000 for v in (x,y)):raise ValueError('Canvas coordinates must be finite and bounded')
@@ -177,16 +208,26 @@ def move(root,session_id,image_id,x,y):
     with lease(location):
         _,data=load(root,session_id);_active(data);image=_image(data,image_id);image.update(x=float(x),y=float(y));atomic(location/'session.json',data)
     return {'ok':True,'state':state(root,session_id)}
-def _region(value,image):
-    if value is None:return None
-    if not isinstance(value,dict) or set(value)!={'x','y','width','height'} or any(type(v) is not int for v in value.values()):raise ValueError('Region requires integer image pixels: x,y,width,height')
-    if min(value['x'],value['y'])<0 or min(value['width'],value['height'])<=0 or value['x']+value['width']>image['width'] or value['y']+value['height']>image['height']:raise ValueError('Region is outside the image')
-    return dict(value)
-def request_edit(root,session_id,image_id,prompt,region=None):
+def _condition(name,value):
+    if not isinstance(value,str) or len(value)>MAX_CONDITION_LENGTH or '\0' in value:
+        raise ValueError(f'{name} must be a string of at most {MAX_CONDITION_LENGTH} characters')
+    return value.strip()
+
+def _request_fields(record):
+    # Older /1 requests omit the optional correction fields; preserve their exact hash.
+    return {k:record[k] for k in _REQUEST_FIELDS if k in record}
+
+def request_edit(root,session_id,image_id,prompt,region=None,protected_regions=_OMITTED,keep='',check=''):
     if not isinstance(prompt,str) or not 1<=len(prompt.strip())<=4000 or '\0' in prompt:raise ValueError('Enter an edit request of 1..4000 characters')
+    keep,check=_condition('keep',keep),_condition('check',check)
+    if protected_regions is _OMITTED:protected_regions=[]
     location,_=load(root,session_id)
     with lease(location):
-        _,data=load(root,session_id);_active(data);image=_image(data,image_id);source=_image_path(location,image);region=_region(region,image)
+        _,data=load(root,session_id);_active(data);image=_image(data,image_id);source=_image_path(location,image)
+        box=region_box(region,(image['width'],image['height'])) if region is not None else None
+        protected_boxes(protected_regions,box)
+        if region is not None:region=dict(region)
+        protected_regions=[dict(rect) for rect in protected_regions]
         if len(data['requests'])>=200:raise ValueError('This canvas already has 200 edit requests; open another session')
         ident=uuid.uuid4().hex;sub=safe(location,'requests/'+ident);sub.mkdir()
         input_file=image['file'];dimensions=[image['width'],image['height']]
@@ -197,11 +238,12 @@ def request_edit(root,session_id,image_id,prompt,region=None):
         original={'schema_version':'architectural-canvas-edit-request/1','id':ident,'session_id':session_id,'image_id':image_id,
             'source_image_sha256':image['sha256'],'input_image_file':input_file,'input_image_sha256':digest(safe(location,input_file)),
             'prompt':prompt.strip(),'region':region,'expected_result_dimensions':dimensions,'created_at':now(),
+            'protected_regions':protected_regions,'keep':keep,'check':check,
             'source_document':image.get('source_document'),'native_geometry_write_authorized':False,
             'instruction':'Edit the supplied image with an actual available image-editing tool. Register its real saved result. Native model edits are separate.'}
         original_path=sub/'request.json'
         with original_path.open('xb') as stream:stream.write(encoded(original))
-        row={k:original[k] for k in ('id','image_id','prompt','region','expected_result_dimensions','created_at','source_image_sha256')}
+        row=_request_fields(original)
         row.update(status='pending_current_client',request_sha256=digest(original_path),request_file='requests/'+ident+'/request.json',result_image_id=None)
         data['requests'].append(row);atomic(location/'session.json',data)
     return {'ok':True,'request':_public_request(row),'state':state(root,session_id),'model_api_called':False}
@@ -213,7 +255,10 @@ def _request(location,data,request_id,expected):
     if row['request_sha256']!=expected or digest(path)!=expected:raise ValueError('The reviewed request changed')
     original=read(path)
     if original.get('id')!=request_id or original.get('session_id')!=data['session_id']:raise ValueError('Request identity differs')
+    if encoded(_request_fields(row))!=encoded(_request_fields(original)):raise ValueError('The reviewed request summary changed')
     image=_image(data,original['image_id']);source=_image_path(location,image)
+    if image.get('source_document')!=original.get('source_document'):
+        raise ValueError('Source capture document or selection changed')
     if digest(source)!=original['source_image_sha256'] or digest(safe(location,original['input_image_file']))!=original['input_image_sha256']:raise ValueError('Request source/crop image changed')
     return row,original
 def claim(root,session_id,request_id,request_sha256):
@@ -253,7 +298,8 @@ def complete(root,session_id,request_id,request_sha256,claim_id,result_path,resu
         ident=uuid.uuid4().hex;relative='images/'+ident+('.png' if original['region'] else generated.suffix);output=safe(location,relative)
         if original['region']:
             evidence=worker(root,{'action':'composite','source':str(_image_path(location,_image(data,original['image_id']))),
-                'result':str(generated),'output':str(output),'region':original['region'],'fit_to_region':fit_to_region})
+                'result':str(generated),'output':str(output),'region':original['region'],
+                'protected_regions':original.get('protected_regions',[]),'fit_to_region':fit_to_region})
             info=evidence
         else:
             with generated.open('rb') as src,output.open('xb') as dst:shutil.copyfileobj(src,dst)
@@ -274,6 +320,47 @@ def complete(root,session_id,request_id,request_sha256,claim_id,result_path,resu
         row.update(status='completed',result_image_id=image['id'],completed_at=receipt['completed_at'],completion_file=completion_file,composition=evidence)
         atomic(location/'session.json',data)
     return {'ok':True,'result_image_id':ident,'completion':receipt,'state':state(root,session_id),'native_model_modified':False}
+
+def choose_visual(root, session_id, request_id, request_sha256, result_id, result_sha256,
+                  previous_request_id, clear=False):
+    """Save one review preference per source. This is neither an edit nor a model approval."""
+    if type(clear) is not bool:
+        raise ValueError("Use a boolean to clear a choice")
+    if previous_request_id is not None:
+        key(previous_request_id)
+    key(result_id)
+    sha_key(result_sha256)
+    location, _ = load(root, session_id)
+    with lease(location):
+        _, data = load(root, session_id)
+        _active(data)
+        row, original = _request(location, data, request_id, request_sha256)
+        source_id = original["image_id"]
+        choices = data.setdefault("visual_choices", {})
+        current = choices.get(source_id, {}).get("request_id")
+        if current != previous_request_id or (clear and current != request_id):
+            raise ValueError("The visual choice changed. Review the current choice first.")
+        if row["status"] != "completed" or row.get("result_image_id") != result_id:
+            raise ValueError("Only a completed proposal matching this request can be chosen")
+        card = _image(data, result_id)
+        receipt = read(safe(location, row["completion_file"]))
+        evidence = receipt["deterministic_composition"]
+        expected = evidence.get("sha256") if original["region"] else receipt["result_sha256"]
+        if (card["parent_id"] != source_id or receipt["result_image_id"] != result_id
+                or card["sha256"] != result_sha256 or expected != result_sha256
+                or receipt["request_sha256"] != request_sha256 or row["composition"] != evidence):
+            raise ValueError("Proposal evidence changed. Inspect this request before choosing.")
+        _image_path(location, card)
+        if clear:
+            del choices[source_id]
+        else:
+            choices[source_id] = dict(request_id=request_id, request_sha256=request_sha256,
+                result_image_id=result_id, result_sha256=result_sha256, chosen_at=now(),
+                native_geometry_write_authorized=False)
+        atomic(location / "session.json", data)
+    return dict(ok=True, choice=choices.get(source_id), source_image_id=source_id,
+                native_model_modified=False, native_geometry_write_authorized=False)
+
 
 def mark_closed(root,session_id):
     location,_=load(root,session_id)

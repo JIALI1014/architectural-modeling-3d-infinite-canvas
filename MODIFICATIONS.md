@@ -17,6 +17,13 @@ The original Apache-2.0 attribution is retained in LICENSE and NOTICE.
 - Added narrowly scoped SketchUp/Rhino view-capture adapters. They do not
   expose a general remote script executor or write native model geometry.
 
+The 0.2.0 preview further adapts the session store, local server, raster
+worker, MCP schemas, embedded panel and regression tests. It adds bounded
+preservation masks, verified review preferences and read-only selection
+snapshots in the capture adapters. The standalone skill and Chinese guide
+describe this release. PROVENANCE.json continues to identify the original
+upstream inputs.
+
 The full ArchJIA repository, third-party engines, model weights, runtime
 executables, historical source archives, models, recordings and credentials
 are outside this distribution. The original full workflow remains a separate

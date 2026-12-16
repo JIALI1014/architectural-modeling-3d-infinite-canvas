@@ -7,6 +7,7 @@ import sys
 
 from . import __version__, canvas
 from .cli import open_session
+from .raster_worker import MAX_PROTECTED_REGIONS
 from .schema import validate_arguments
 
 
@@ -14,23 +15,30 @@ def tools():
     key = {"type": "string", "pattern": "^[0-9a-f]{32}$"}
     sha = {"type": "string", "pattern": "^[0-9a-f]{64}$"}
     region = {"type": "object", "additionalProperties": False, "properties": {k: {"type": "integer", "minimum": 1 if k in ("width", "height") else 0, "maximum": 8192} for k in ("x", "y", "width", "height")}, "required": ["x", "y", "width", "height"]}
-    def item(name, description, props, required, write=True):
+    def item(name, description, props, required, write=True, **constraints):
         return {"name": "canvas_" + name, "description": description,
                 "inputSchema": {"type": "object", "additionalProperties": False,
                                 "properties": {**props, **({"confirmed": {"const": True}} if write else {})},
-                                "required": [*required, *(["confirmed"] if write else [])]},
+                                "required": [*required, *(["confirmed"] if write else [])], **constraints},
                 "annotations": {"readOnlyHint": not write, "destructiveHint": False, "openWorldHint": False}}
     return [
         item("open", "Start/reuse a local image-design canvas. No modeling host is launched and no model API is called. Load the returned connector file in an optional native plugin.",
              {"application": {"enum": ["browser", "sketchup", "rhino"]}, "session_id": key, "open_browser": {"type": "boolean"}}, []),
-        item("status", "Read saved sessions or private image/request paths for this local client. A saved capture does not certify a live modeling connection.", {"session_id": key}, [], False),
+        item("status", "Read sessions or private cards, paths, capture-time IDs and visual_choices by source. Choices never authorize model writes. A saved capture does not certify a live modeling connection.", {"session_id": key}, [], False),
         item("import", "Import one actual saved PNG/JPEG into an existing canvas. This does not read or change native geometry.",
              {"session_id": key, "path": {"type": "string", "minLength": 1, "maxLength": 4096}, "label": {"type": "string", "maxLength": 120}}, ["session_id", "path"]),
-        item("request", "Queue an image edit and optional actual pixel crop. Image generation must be performed by a real tool available to the current client.",
-             {"session_id": key, "image_id": key, "prompt": {"type": "string", "minLength": 1, "maxLength": 4000}, "region": region}, ["session_id", "image_id", "prompt"]),
+        item("request", "Queue an image edit and optional crop in original image pixels. Use a real image-editing tool available to the current client.",
+             {"session_id": key, "image_id": key, "prompt": {"type": "string", "minLength": 1, "maxLength": 4000},
+              "region": region,
+              "protected_regions": {"type": "array", "items": region, "maxItems": MAX_PROTECTED_REGIONS,
+                                    "description": "Rectangles in full source pixels inside region. Overlaps are allowed. Leave at least one pixel editable."},
+              "keep": {"type": "string", "maxLength": canvas.MAX_CONDITION_LENGTH, "description": "What the image editor should preserve."},
+              "check": {"type": "string", "maxLength": canvas.MAX_CONDITION_LENGTH, "description": "Acceptance criteria for reviewing the result."}},
+             ["session_id", "image_id", "prompt"],
+             anyOf=[{"required": ["region"]}, {"properties": {"protected_regions": {"maxItems": 0}}}]),
         item("claim", "Claim a pending unchanged request before a real image edit. Claimed and completed requests cannot automatically replay.",
              {"session_id": key, "request_id": key, "request_sha256": sha}, ["session_id", "request_id", "request_sha256"]),
-        item("complete", "Register a real saved image-tool result with exact hashes. Region compositing preserves every outside pixel. No image model or native model is called here.",
+        item("complete", "Register a real saved image-tool result with exact hashes. Region compositing preserves all outside and protected pixels. No image model or native model is called here.",
              {"session_id": key, "request_id": key, "request_sha256": sha, "claim_id": key, "result_path": {"type": "string", "minLength": 1, "maxLength": 4096}, "result_sha256": sha, "fit_to_region": {"type": "boolean"}},
              ["session_id", "request_id", "request_sha256", "claim_id", "result_path", "result_sha256"]),
         item("close", "Stop this exact local canvas service while preserving cards and requests. Does not close or save a modeling host.", {"session_id": key}, ["session_id"]),
@@ -57,7 +65,9 @@ def call(root, name, args):
         info = canvas.worker(root, {"action": "inspect", "source": str(path)})
         return canvas.import_data(root, sid, "data:" + info["mime"] + ";base64," + base64.b64encode(path.read_bytes()).decode(), args.get("label", path.name))
     if name == "canvas_request":
-        return canvas.request_edit(root, sid, args["image_id"], args["prompt"], args.get("region"))
+        return canvas.request_edit(root, sid, args["image_id"], args["prompt"], args.get("region"),
+                                   protected_regions=args.get("protected_regions", []),
+                                   keep=args.get("keep", ""), check=args.get("check", ""))
     if name == "canvas_claim":
         return canvas.claim(root, sid, args["request_id"], args["request_sha256"])
     if name == "canvas_complete":
@@ -101,7 +111,8 @@ def handle(root, message):
         result = call(root, params.get("name"), params.get("arguments", {}))
         failed = result.get("ok") is False
     except Exception as exc:
-        result, failed = {"ok": False, "error": str(exc), "automatic_replay": False, "native_model_modified": False}, True
+        message = str(exc) if isinstance(exc, ValueError) else "Canvas operation failed. Check the local session files."
+        result, failed = {"ok": False, "error": message, "automatic_replay": False, "native_model_modified": False}, True
     return reply({"content": [{"type": "text", "text": json.dumps(result, ensure_ascii=False, allow_nan=False)}], "structuredContent": result, "isError": failed})
 
 

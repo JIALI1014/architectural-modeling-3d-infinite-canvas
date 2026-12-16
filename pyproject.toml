@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "architectural-modeling-3d-infinite-canvas"
-version = "0.1.0a1"
+version = "0.2.0a1"
 description = "A local infinite image canvas for architectural 3D modeling workflows"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -26,3 +26,11 @@ where = ["src"]
 
 [tool.setuptools.package-data]
 architectural_canvas = ["static/*.html"]
+
+[tool.setuptools.data-files]
+"share/architectural-canvas/skills/architectural-canvas" = ["skills/architectural-canvas/SKILL.md"]
+"share/architectural-canvas/skills/architectural-canvas/agents" = ["skills/architectural-canvas/agents/openai.yaml"]
+"share/architectural-canvas/skills/architectural-canvas/references" = ["skills/architectural-canvas/references/architecture-cases.md"]
+"share/architectural-canvas/adapters/rhino" = ["adapters/rhino/architectural_canvas.py"]
+"share/architectural-canvas/adapters/sketchup" = ["adapters/sketchup/architectural_canvas.rb"]
+"share/architectural-canvas/docs" = ["docs/native-adapters.md", "docs/quickstart-zh.md"]

@@ -149,6 +149,24 @@ async function main() {
     const compare = await evaluate("Array.from(document.querySelectorAll('.compare-image')).map(e=>e.getBoundingClientRect().toJSON())");
     for (const pane of compare) assert.ok(pane.height > 50 && pane.width > 100 && pane.bottom <= height + 1);
     await screenshot('compare-' + width + '.png');
+    if (liveUrl) {
+      await evaluate("document.getElementById('wipeToggle').click()");
+      await waitFor(() => evaluate("document.getElementById('wipeLeft').naturalWidth===1000"));
+      assert.match(await evaluate("document.getElementById('evidence').textContent"), /24000 protected pixels verified/);
+      await screenshot('wipe-' + width + '.png');
+      await evaluate("document.getElementById('prepare').click()");
+      await waitFor(() => evaluate("document.getElementById('brief').value.length>10"));
+      const brief = JSON.parse(await evaluate("document.getElementById('brief').value"));
+      assert.equal(brief.native_geometry_write_authorized, false);
+      assert.equal(brief.protected_pixels[0].x, 460);
+      assert.equal(brief.design_notes.keep, 'Retain the central bay');
+      assert.ok(!JSON.stringify(brief).includes(token));
+      await evaluate("document.getElementById('branch').click()");
+      const after = await evaluate("window.ArchitecturalCanvas.diagnostics()");
+      assert.equal(after.selected_image_id, brief.source.card);
+      assert.deepEqual(after.protected_regions, brief.protected_pixels);
+      await screenshot('protection-' + width + '.png');
+    }
     layouts.push({width, height, stageWidth: layout.stage.width, stageHeight: layout.stage.height, cardsVisible: true, horizontalOverflow: false, hashCleared: true});
   }
   assert.equal(captureRequests, 0); assert.equal(deniedRequests, 0); assert.equal(runtimeErrors.length, 0); if (!liveUrl) assert.ok(authenticatedRequests > 0);

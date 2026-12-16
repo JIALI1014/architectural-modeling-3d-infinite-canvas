@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Adapted from ArchJIA 0.8.0: installed resources, external state, host-reported captures.
+# Adapted from ArchJIA 0.8.0: external state, host-reported captures, protected regions.
 """Authenticated loopback image canvas; no model API and no geometry writes."""
 from pathlib import Path
 import argparse
@@ -34,7 +34,7 @@ class CanvasServer(ThreadingHTTPServer):
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = "ArchitecturalCanvas/0.1"
+    server_version = "ArchitecturalCanvas/0.2"
 
     def setup(self):
         super().setup()
@@ -90,8 +90,11 @@ class Handler(BaseHTTPRequestHandler):
         return value
 
     def _error(self, error):
+        # Only validation errors and explicit origin/auth checks are public.
+        public = isinstance(error, ValueError) or (isinstance(error, PermissionError) and not error.filename)
+        message = str(error) if public else "Canvas operation failed. Check the local session files."
         self._send(403 if isinstance(error, PermissionError) else 400,
-                   {"ok": False, "error": str(error).replace(self.server.secret, "[redacted]")[:1200],
+                   {"ok": False, "error": message.replace(self.server.secret, "[redacted]")[:1200],
                     "automatic_replay": False, "native_model_modified": False})
 
     def do_GET(self):
@@ -134,8 +137,11 @@ class Handler(BaseHTTPRequestHandler):
                 exact(("application", "session_id", "document", "document_after", "data_url"), ("label",))
                 result = canvas.native_capture(root, session, data["application"], data["session_id"], data["document"], data["document_after"], data["data_url"], data.get("label", "Viewport capture"))
             elif path.path == "/api/request":
-                exact(("image_id", "prompt"), ("region",))
-                result = canvas.request_edit(root, session, data["image_id"], data["prompt"], data.get("region"))
+                exact(("image_id", "prompt"), ("region", "protected_regions", "keep", "check"))
+                result = canvas.request_edit(root, session, **data)
+            elif path.path == "/api/visual-choice":
+                exact(("request_id", "request_sha256", "result_id", "result_sha256", "previous_request_id"), ("clear",))
+                result = canvas.choose_visual(root, session, **data)
             elif path.path == "/api/layout":
                 exact(("image_id", "x", "y"))
                 result = canvas.move(root, session, data["image_id"], data["x"], data["y"])
